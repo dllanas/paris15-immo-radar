@@ -1,0 +1,12 @@
+{
+  "last_updated": "Ready for first 30-min GitHub Action run",
+  "scan_interval": "Every 30 minutes",
+  "etag_cache": {},
+  "criteria": {
+    "min_surface_m2": 60,
+    "min_floor": 1,
+    "elevator_required": true,
+    "polygon": "Paris 15e Custom Red Perimeter"
+  },
+  "listings": []
+}

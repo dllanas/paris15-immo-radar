@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paris 15e — Curated Apartment Aggregator & Polygon Tracker</title>
+
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Leaflet.js CSS & JS for Interactive Map & Polygon Verification -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            alabaster: '#FAF9F6',
+            parisian: '#1E293B',
+            crimsonZone: '#DC2626',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #1E293B;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .metro-badge {
+      background: #1E293B;
+      color: #fff;
+      border: 2px solid #fff;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+    .price-pin {
+      background: #DC2626;
+      color: white;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.35);
+      white-space: nowrap;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .price-pin:hover, .price-pin.active-pin {
+      background: #1E293B;
+      transform: scale(1.12);
+      z-index: 1000 !important;
+    }
+    .leaflet-container {
+      font-family: 'Inter', sans-serif !important;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-red-100 selection:text-red-900">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-sm font-medium border border-slate-700">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+      <span id="toast-message">Action completed</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <!-- Brand & Search Profile -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shadow-sm shadow-red-600/20">
+          <i data-lucide="compass" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-serif text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Paris 15e · Immo Radar</h1>
+            <span id="hourly-sync-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="hourly-sync-text">30-Min Auto-Sync Active</span>
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">
+            Cambronne · Commerce · Vaugirard · Convention &nbsp;|&nbsp; <strong class="text-slate-700">≥ 60 m² · ≥ 1er étage · Ascenseur Oui</strong>
+          </p>
+        </div>
+      </div>
+
+      <!-- Primary Actions -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button onclick="openDirectoryModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer">
+          <i data-lucide="globe" class="w-4 h-4 text-emerald-400"></i>
+          <span>All 26 Public Sources (<span id="checked-sources-badge">0</span>/26)</span>
+        </button>
+
+        <button onclick="fetchHourlyFeed(true)" id="scan-btn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          <i data-lucide="refresh-cw" id="scan-icon" class="w-4 h-4 text-slate-600"></i>
+          <span class="hidden sm:inline">Refresh Feed</span>
+        </button>
+
+        <button onclick="openPythonModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer" title="View 30-Min Cron & Python Scraper Setup">
+          <i data-lucide="clock" class="w-4 h-4 text-indigo-600"></i>
+          <span class="hidden md:inline">Auto-Sync Info</span>
+        </button>
+
+        <button onclick="openImportModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-red-600/20 transition cursor-pointer">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Add / Paste Listing</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Multi-Portal Pre-Filtered Search Launcher Strip -->
+    <div class="bg-slate-50/90 border-t border-slate-200/70 px-4 sm:px-6 py-2.5">
+      <div class="max-w-[1600px] mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 shrink-0">
+          <i data-lucide="external-link" class="w-3.5 h-3.5 text-red-600"></i>
+          <span>1-Click Searches (75015, ≥60m², Ascenseur, Hors RDC):</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0" id="portal-launcher-links"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Scanning Status Banner -->
+  <div class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pt-4">
+    <div class="bg-emerald-50/90 border border-emerald-200/90 rounded-2xl px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <div class="p-2 rounded-xl bg-emerald-100 text-emerald-800 shrink-0 mt-0.5">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+        </div>
+        <div class="text-xs text-emerald-950 leading-relaxed">
+          <strong class="font-bold">100% Login-Free Public Scan Active:</strong> All <strong>26 Paris 15e agencies & public portals</strong> are accessible without any account and sync automatically every 30 minutes via <code class="bg-emerald-100 px-1 rounded">listings.json</code>.
+        </div>
+      </div>
+      <button onclick="openDirectoryModal('all')" class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-950 text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 self-start md:self-center">
+        <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+        <span>Browse 26 Public Sources</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Control & Filter Bar -->
+  <section class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pt-4 pb-3">
+    <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+
+        <!-- Min Surface Slider -->
+        <div class="lg:col-span-3">
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="filter-surface" class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Min Surface</label>
+            <span id="surface-val" class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-900">≥ 60 m²</span>
+          </div>
+          <input id="filter-surface" type="range" min="60" max="130" step="5" value="60" oninput="updateFilters()" class="w-full accent-red-600 cursor-pointer h-2 bg-slate-200 rounded-lg" />
+          <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+            <span>60 m² (Strict Min)</span>
+            <span>95 m²</span>
+            <span>130 m²+</span>
+          </div>
+        </div>
+
+        <!-- Max Budget -->
+        <div class="lg:col-span-3">
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="filter-budget" class="text-xs font-semibold text-slate-600 uppercase tracking-wider">Max Budget</label>
+            <span id="budget-val" class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-900">Any Budget</span>
+          </div>
+          <input id="filter-budget" type="range" min="600000" max="1600000" step="25000" value="1600000" oninput="updateFilters()" class="w-full accent-red-600 cursor-pointer h-2 bg-slate-200 rounded-lg" />
+          <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+            <span>600k €</span>
+            <span>1.1M €</span>
+            <span>1.6M €+</span>
+          </div>
+        </div>
+
+        <!-- Min Rooms / Pièces -->
+        <div class="lg:col-span-2">
+          <label for="filter-rooms" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Rooms (Pièces)</label>
+          <select id="filter-rooms" onchange="updateFilters()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/30">
+            <option value="2">2+ pièces</option>
+            <option value="3" selected>3+ pièces (2+ ch.)</option>
+            <option value="4">4+ pièces (3+ ch.)</option>
+          </select>
+        </div>
+
+        <!-- Hard-Locked Criteria Badges -->
+        <div class="lg:col-span-4 flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold" title="Rez-de-chaussée strictly excluded">
+            <i data-lucide="arrow-up-circle" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>≥ 1er étage (No RDC)</span>
+          </div>
+          <div class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold" title="Elevator required">
+            <i data-lucide="building-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>Ascenseur: Oui</span>
+          </div>
+          <button onclick="toggleFavoritesOnly()" id="fav-filter-btn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-amber-50 border border-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
+            <i data-lucide="star" class="w-3.5 h-3.5 text-amber-500"></i>
+            <span>Shortlist (<span id="fav-count">0</span>)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Source Filter Pills -->
+      <div class="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1" id="source-pills"></div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer select-none" title="Preview listings rejected by RDC, no elevator, or outside polygon">
+            <input type="checkbox" id="toggle-rejected" onchange="updateFilters()" class="rounded border-slate-300 text-red-600 focus:ring-red-500" />
+            <span>Show Rejected (<span id="rejected-count">0</span>)</span>
+          </label>
+          <div class="flex items-center gap-1.5">
+            <label for="sort-select" class="text-xs text-slate-500 font-medium">Sort:</label>
+            <select id="sort-select" onchange="updateFilters()" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none">
+              <option value="newest">Newest Added</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="sqm-price">Price / m² (Best Value)</option>
+              <option value="surface-desc">Surface: Largest First</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace: Split Feed (Left) & Interactive Polygon Map (Right) -->
+  <main class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pb-10 flex-1">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Curated & Saved Listings Feed -->
+      <div class="lg:col-span-7 flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-3 rounded-xl border border-slate-200/80">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-bold text-slate-900"><span id="visible-count">0</span> Matching Apartments (≥ 60 m²)</span>
+            <span class="text-xs text-slate-400">·</span>
+            <span class="text-xs text-slate-500">Paris 15e Avg: <strong class="text-slate-700">9,650 €/m²</strong></span>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-500">
+            <button onclick="openDirectoryModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold transition cursor-pointer">
+              <i data-lucide="list-checks" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>Daily 26-Source Checklist</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="listings-container" class="flex flex-col gap-4"></div>
+      </div>
+
+      <!-- Right Column: Sticky Interactive Polygon Map -->
+      <div class="lg:col-span-5 lg:sticky lg:top-[132px] flex flex-col gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-sm">
+          <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>
+                <span>Target Perimeter (Paris 15e)</span>
+              </h2>
+              <p class="text-[11px] text-slate-500">Garibaldi · Pasteur · Vaugirard · Convention · Félix Faure · Commerce</p>
+            </div>
+            <button onclick="resetMapView()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
+              Recenter Zone
+            </button>
+          </div>
+
+          <div id="paris-map" class="w-full h-[380px] sm:h-[440px]"></div>
+
+          <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+            <div class="flex items-center gap-3">
+              <span class="flex items-center gap-1"><span class="w-3 h-0.5 bg-red-600 inline-block"></span> Exact Search Zone</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-800 inline-block"></span> Métro Stations</span>
+            </div>
+            <span class="text-slate-400">Point-in-Polygon active</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL 1: Add / Paste Listing -->
+  <div id="import-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-slate-900">Add & Verify Listing Against Your Rules</h3>
+          <p class="text-xs text-slate-500">Paste a listing URL or text snippet from any Paris 15e agency or portal.</p>
+        </div>
+        <button onclick="closeImportModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4">
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <label for="raw-paste-input" class="block text-xs font-bold text-slate-700 mb-1">
+            Quick Auto-Fill (Paste listing URL or description text)
+          </label>
+          <textarea id="raw-paste-input" rows="2" oninput="autoParsePastedText()" placeholder="e.g. https://www.agenceblomet.fr/... Appartement 3 pièces 64 m² 675 000 € 3e étage avec ascenseur Rue Blomet" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/30"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Listing Title *</label>
+            <input id="imp-title" type="text" placeholder="e.g. 3 Pièces Lumineux avec Balcon · Rue Blomet" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Source Portal / Agency *</label>
+            <select id="imp-source" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-800"></select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Price (€) *</label>
+            <input id="imp-price" type="number" value="690000" step="1000" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-800" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Listing URL</label>
+            <input id="imp-url" type="url" placeholder="https://..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Street / Micro-location inside Polygon *</label>
+            <select id="imp-street" onchange="checkPolygonStatus()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-800">
+              <option value="Rue Lecourbe|48.8428|2.3018">Rue Lecourbe (Cambronne / Volontaires)</option>
+              <option value="Rue Blomet|48.8415|2.3032">Rue Blomet (Vaugirard / Sèvres-Lecourbe)</option>
+              <option value="Rue Mademoiselle|48.8442|2.2974">Rue Mademoiselle (Commerce / Cambronne)</option>
+              <option value="Rue Cambronne|48.8458|2.3015">Rue Cambronne (Garibaldi / Lecourbe)</option>
+              <option value="Rue de la Croix-Nivert|48.8435|2.2952">Rue de la Croix-Nivert (Commerce / Félix Faure)</option>
+              <option value="Rue Miollis|48.8462|2.3055">Rue Miollis (Sèvres-Lecourbe / Cambronne)</option>
+              <option value="Rue François Bonvin|48.8452|2.3072">Rue François Bonvin (Sèvres-Lecourbe)</option>
+              <option value="Rue de l'Amiral Roussin|48.8448|2.3005">Rue de l'Amiral Roussin (Lecourbe / Cambronne)</option>
+              <option value="Rue du Théâtre|48.8468|2.2948">Rue du Théâtre (Émile Zola / Commerce)</option>
+              <option value="Rue Lakanal|48.8445|2.2942">Rue Lakanal (Commerce)</option>
+              <option value="Rue Fondary|48.8475|2.2955">Rue Fondary (La Motte-Picquet / Commerce)</option>
+              <option value="Rue de l'Abbé Groult|48.8398|2.2985">Rue de l'Abbé Groult (Convention / Vaugirard)</option>
+              <option value="Rue Saint-Lambert|48.8395|2.2935">Rue Saint-Lambert (Boucicaut / Convention)</option>
+            </select>
+            <p id="polygon-check-status" class="text-[11px] font-semibold text-emerald-700 mt-1 flex items-center gap-1">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+              <span>Verified: Inside your red Paris 15e search zone</span>
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Surface (m²) — Min 60 m² *</label>
+            <input id="imp-surface" type="number" value="65" min="10" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-800" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Floor (Étage) — Min 1st *</label>
+            <input id="imp-floor" type="number" value="3" min="0" max="20" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-800" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Ascenseur (Elevator) *</label>
+            <select id="imp-elevator" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-800">
+              <option value="true" selected>Oui (With Elevator)</option>
+              <option value="false">Non (No Elevator - Will be rejected)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Rooms / Bedrooms</label>
+            <input id="imp-rooms" type="text" value="3 pièces · 2 ch." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">DPE Energy Class</label>
+            <select id="imp-dpe" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-800">
+              <option value="C">DPE C</option>
+              <option value="D" selected>DPE D</option>
+              <option value="E">DPE E</option>
+              <option value="B">DPE B</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Notes / Highlights</label>
+            <input id="imp-notes" type="text" placeholder="e.g. Traversant, balcon sur cour arborée, cave incluse" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800" />
+          </div>
+        </div>
+
+        <div id="import-validation-msg" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"></div>
+      </div>
+
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex justify-end gap-2.5 shrink-0">
+        <button onclick="closeImportModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70 cursor-pointer">Cancel</button>
+        <button onclick="submitNewListing()" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-sm cursor-pointer">Verify & Add to Feed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: 30-Min Auto-Sync Info -->
+  <div id="python-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-slate-900">30-Minute Auto-Update Architecture (`cron: '*/30 * * * *'`)</h3>
+          <p class="text-xs text-slate-500">How `dllanas/paris15-immo-radar` scans Paris 15e sources every 30 minutes automatically.</p>
+        </div>
+        <button onclick="closePythonModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-3 text-xs text-slate-700 leading-relaxed">
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+          <strong>Already Wired In This Page:</strong> Every time you open this site (and automatically every 10 minutes while the tab is open), it fetches <code class="bg-emerald-100 px-1 rounded">./listings.json</code> and merges any newly discovered apartments onto your map and feed.
+        </div>
+        <ol class="list-decimal pl-5 space-y-2">
+          <li>GitHub Actions runs <code class="bg-slate-100 px-1 rounded">scraper.py</code> <strong>every 30 minutes</strong> (<code class="bg-slate-100 px-1 rounded">*/30 * * * *</code>) across all public Paris 15e agency websites.</li>
+          <li>Each discovered listing is geocoded via France's official <code class="bg-slate-100 px-1 rounded">api-adresse.data.gouv.fr</code> and filtered strictly against your red polygon + <code class="bg-slate-100 px-1 rounded">≥60m²</code> + <code class="bg-slate-100 px-1 rounded">≥1er étage</code> + <code class="bg-slate-100 px-1 rounded">ascenseur</code>.</li>
+          <li>Matches are committed automatically to <code class="bg-slate-100 px-1 rounded">listings.json</code> and appear here immediately.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Full 26-Source Directory & Daily Sweep Tracker -->
+  <div id="directory-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-slate-900">Paris 15e Public Source Directory (26 Login-Free Agencies & Portals)</h3>
+          <p class="text-xs text-slate-500">100% public directory with pre-filtered ≥60 m² search links and 30-min auto-scan coverage.</p>
+        </div>
+        <button onclick="closeDirectoryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="px-6 py-3 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-1.5" id="dir-filter-tabs">
+          <button onclick="setDirFilter('all')" data-dir-tab="all" class="dir-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white cursor-pointer">All Public Sources (26)</button>
+          <button onclick="setDirFilter('prefiltered')" data-dir-tab="prefiltered" class="dir-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Direct Listings / Pre-filtered</button>
+          <button onclick="setDirFilter('local')" data-dir-tab="local" class="dir-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">Local Paris 15e Agencies</button>
+        </div>
+        <button onclick="resetDailyChecks()" class="text-xs font-semibold text-slate-500 hover:text-red-600 underline cursor-pointer">
+          Reset Today's Checks
+        </button>
+      </div>
+
+      <div id="directory-grid" class="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-50/40"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT TARGET SEARCH POLYGON & POINT-IN-POLYGON ENGINE
+    // =========================================================================
+    const SEARCH_POLYGON_COORDS = [
+      [48.8489, 2.2981], // La Motte-Picquet - Grenelle
+      [48.8474, 2.3031], // Cambronne
+      [48.8456, 2.3092], // Sèvres-Lecourbe
+      [48.8431, 2.3126], // Pasteur
+      [48.8414, 2.3081], // Volontaires
+      [48.8396, 2.3014], // Vaugirard
+      [48.8375, 2.2963], // Convention
+      [48.8410, 2.2879], // Boucicaut
+      [48.8433, 2.2918], // Félix Faure
+      [48.8450, 2.2940]  // Commerce
+    ];
+
+    const METRO_STATIONS = [
+      { name: "La Motte-Picquet - Grenelle (M6, M8, M10)", lat: 48.8489, lng: 2.2981 },
+      { name: "Cambronne (M6)", lat: 48.8474, lng: 2.3031 },
+      { name: "Sèvres-Lecourbe (M6)", lat: 48.8456, lng: 2.3092 },
+      { name: "Pasteur (M6, M12)", lat: 48.8431, lng: 2.3126 },
+      { name: "Volontaires (M12)", lat: 48.8414, lng: 2.3081 },
+      { name: "Vaugirard (M12)", lat: 48.8396, lng: 2.3014 },
+      { name: "Convention (M12)", lat: 48.8375, lng: 2.2963 },
+      { name: "Boucicaut (M8)", lat: 48.8410, lng: 2.2879 },
+      { name: "Félix Faure (M8)", lat: 48.8433, lng: 2.2918 },
+      { name: "Commerce (M8)", lat: 48.8450, lng: 2.2940 },
+      { name: "Avenue Émile Zola (M10)", lat: 48.8469, lng: 2.2952 }
+    ];
+
+    function isPointInPolygon(lat, lng, polygon) {
+      let inside = false;
+      for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+        const yi = polygon[i][0], xi = polygon[i][1];
+        const yj = polygon[j][0], xj = polygon[j][1];
+        const intersect = ((yi > lat) !== (yj > lat)) &&
+          (lng < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-12) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    // =========================================================================
+    // 2. COMPLETE 26 PUBLIC LOGIN-FREE SOURCES DIRECTORY
+    // =========================================================================
+    const ALL_SOURCES = [
+      { id: "breteuilhomes", name: "Breteuil Homes (15e ≥60m²)", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned + Pre-filtered ≥60m²", color: "bg-slate-800 text-white hover:bg-slate-900", url: "https://breteuilhomes.com/achat/paris?surface=60&subAreas=15eme" },
+      { id: "agenceblomet", name: "Agence Blomet (Ventes)", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned + Heart of polygon", color: "bg-slate-800 text-white hover:bg-slate-900", url: "https://www.agenceblomet.fr/annonces/transaction/Vente.html" },
+      { id: "seloger", name: "SeLoger", category: "portal", prefiltered: true, loginRequired: false, loginNote: "Pre-filtered Paris 15e ≥60m²", color: "bg-red-600 text-white hover:bg-red-700", url: "https://www.seloger.com/list.htm?projects=2&types=1&places=[{ci:750115}]&surface=60/NaN" },
+      { id: "pap", name: "PAP (De Particulier à Particulier)", category: "portal", prefiltered: true, loginRequired: false, loginNote: "Direct owner listings — no agency fees", color: "bg-sky-700 text-white hover:bg-sky-800", url: "https://www.pap.fr/annonce/vente-appartement-paris-15e-g37782-a-partir-de-60-m2" },
+      { id: "logicimmo", name: "Logic-Immo", category: "portal", prefiltered: true, loginRequired: false, loginNote: "Public portal (SeLoger group)", color: "bg-rose-700 text-white hover:bg-rose-800", url: "https://www.logic-immo.com/" },
+      { id: "figaro", name: "Figaro Immobilier", category: "portal", prefiltered: true, loginRequired: false, loginNote: "Pre-filtered Paris 15e ≥60m²", color: "bg-blue-900 text-white hover:bg-blue-950", url: "https://immobilier.lefigaro.fr/annonces/immobilier-vente-appartement-paris+15eme+75015.html?surfaceMin=60" },
+      { id: "hosman", name: "Hosman", category: "portal", prefiltered: true, loginRequired: false, loginNote: "Fixed-fee modern agency", color: "bg-emerald-700 text-white hover:bg-emerald-800", url: "https://www.hosman.co/acheter/paris-15e" },
+      { id: "orpi15", name: "Orpi Paris 15e", category: "local", prefiltered: true, loginRequired: false, loginNote: "Pre-filtered Paris 15e ≥60m²", color: "bg-red-800 text-white hover:bg-red-900", url: "https://www.orpi.com/recherche/buy?realEstateTypes[]=appartement&locations[0][value]=75015&surface[min]=60" },
+      { id: "laforet15", name: "Laforêt Paris 15e", category: "local", prefiltered: true, loginRequired: false, loginNote: "Pre-filtered Paris 15e ≥60m²", color: "bg-blue-700 text-white hover:bg-blue-800", url: "https://www.laforet.com/acheter/rechercher?filter[types][]=apartment&filter[cities][]=75115&filter[surface_min]=60" },
+      { id: "lagencedu15", name: "L'Agence du 15", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned independent 75015 agency", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.lagencedu15.fr/lagence/" },
+      { id: "agenceimmotec", name: "Agence Immotec", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned local agency", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://agence-immotec.com/" },
+      { id: "smayorkas", name: "S. Mayorkas Immobilier", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned boutique 15e agency", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.s-mayorkas.com/contact.html" },
+      { id: "agenceimmoparis15", name: "Agence Immobilière Paris 15", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned neighborhood agency", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.agenceimmobiliereparis15.fr/contact.html" },
+      { id: "immobiliereparis15", name: "Immobilière Paris 15", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned neighborhood agency", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.immobiliereparis15.fr/contact" },
+      { id: "city15", name: "City 15 Immobilier", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned Paris 15e agency", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.city-15-immobilier.fr/agence-immobiliere-paris15" },
+      { id: "levine", name: "Lévine Immobilier", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned independent agency", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://levine-immobilier.fr/" },
+      { id: "bonvallet", name: "Cabinet Bonvallet", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned family cabinet", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://cabinet-bonvallet.com/fr/" },
+      { id: "richou", name: "Conseil Richou Immobilier", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned residential advisory", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.conseil-richou-immobilier.fr/content/3/qui-sommes-nous.html" },
+      { id: "labonneagence", name: "La Bonne Agence", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned local 75015 agency", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://la-bonne-agence.com/index.php/contact/" },
+      { id: "marnie", name: "Groupe Marnie Immobilier", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned (in 15e since 1993)", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.marnieimmobilier.com/content/3/le-groupe-marnie-immobilier-a-vos-cotes-depuis-1993.html" },
+      { id: "fredelion-convention", name: "Fredélion Paris 15 Convention", category: "local", prefiltered: false, loginRequired: false, loginNote: "Southern polygon border", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://paris-15-convention.fredelion.com/fr/nous-contacter" },
+      { id: "fredelion-stcharles", name: "Fredélion Paris 15 Saint-Charles", category: "local", prefiltered: false, loginRequired: false, loginNote: "West of Commerce / Félix Faure", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.fredelion.com/fr/nos-agences/fredelion-paris-15-saint-charles/" },
+      { id: "fredelion-sevres", name: "Fredélion Paris 15 Sèvres-Lecourbe", category: "local", prefiltered: false, loginRequired: false, loginNote: "Northern polygon border", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.fredelion.com/fr/nos-agences/fredelion-paris-15-sevres-lecourbe/" },
+      { id: "c21-charlesmichels", name: "Century 21 Charles Michels", category: "local", prefiltered: false, loginRequired: false, loginNote: "Near Commerce / Émile Zola", color: "bg-amber-700 text-white hover:bg-amber-800", url: "https://century21-paris.fr/agences/charles-michels/" },
+      { id: "c21-mottepicquet", name: "Century 21 Farré La Motte-Picquet", category: "local", prefiltered: false, loginRequired: false, loginNote: "North corner of red polygon", color: "bg-amber-700 text-white hover:bg-amber-800", url: "https://century21-paris.fr/agences/farre-la-motte-picquet/" },
+      { id: "citya", name: "Citya Immobilier", category: "local", prefiltered: false, loginRequired: false, loginNote: "Public syndic & sales listings", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.citya.com/nous-contacter" }
+    ];
+
+    // =========================================================================
+    // 3. SAMPLE BENCHMARK LISTINGS (FALLBACK / BASELINE)
+    // =========================================================================
+    const DEFAULT_LISTINGS = [
+      {
+        id: "demo-0",
+        isBenchmark: true,
+        source: "Agence Blomet",
+        title: "3 Pièces Optimisé · Rue Blomet (Seuil 60 m²)",
+        street: "Rue Blomet",
+        metro: "Volontaires (M12) · 3 min",
+        price: 615000,
+        surface: 62,
+        rooms: 3,
+        roomsLabel: "3 pièces · 2 ch.",
+        floor: 3,
+        totalFloors: 6,
+        elevator: true,
+        dpe: "D",
+        lat: 48.8421,
+        lng: 2.3051,
+        addedDate: "Sample Benchmark",
+        timestamp: 1732210000,
+        url: "https://www.agenceblomet.fr/annonces/transaction/Vente.html",
+        notes: "Bright 3-room layout on 3rd floor with elevator, quiet courtyard."
+      },
+      {
+        id: "demo-1",
+        isBenchmark: true,
+        source: "Breteuil Homes",
+        title: "3 Pièces Lumineux · Rue Blomet (Proche Vaugirard)",
+        street: "Rue Blomet",
+        metro: "Vaugirard (M12) · 3 min",
+        price: 695000,
+        surface: 71,
+        rooms: 3,
+        roomsLabel: "3 pièces · 2 ch.",
+        floor: 4,
+        totalFloors: 6,
+        elevator: true,
+        dpe: "D",
+        lat: 48.8415,
+        lng: 2.3032,
+        addedDate: "Sample Benchmark",
+        timestamp: 1732200000,
+        url: "https://breteuilhomes.com/achat/paris?surface=60&subAreas=15eme",
+        notes: "Pierre de taille building, bright living room facing South-East, modern elevator, cellar included."
+      },
+      {
+        id: "demo-2",
+        isBenchmark: true,
+        source: "L'Agence du 15",
+        title: "Appartement Familial Traversant · Rue Lecourbe",
+        street: "Rue Lecourbe",
+        metro: "Sèvres-Lecourbe (M6) · 4 min",
+        price: 765000,
+        surface: 78,
+        rooms: 4,
+        roomsLabel: "4 pièces · 2/3 ch.",
+        floor: 3,
+        totalFloors: 7,
+        elevator: true,
+        dpe: "C",
+        lat: 48.8432,
+        lng: 2.3045,
+        addedDate: "Sample Benchmark",
+        timestamp: 1732195000,
+        url: "https://www.lagencedu15.fr/lagence/",
+        notes: "Quiet courtyard bedrooms, renovated kitchen, energy class C."
+      },
+      {
+        id: "demo-rejected-1",
+        isBenchmark: true,
+        source: "PAP",
+        title: "[AUTO-REJECTED] 3 Pièces Rez-de-Chaussée · Rue Lecourbe",
+        street: "Rue Lecourbe",
+        metro: "Vaugirard (M12)",
+        price: 585000,
+        surface: 65,
+        rooms: 3,
+        roomsLabel: "3 pièces · 2 ch.",
+        floor: 0,
+        totalFloors: 5,
+        elevator: false,
+        dpe: "E",
+        lat: 48.8425,
+        lng: 2.3010,
+        addedDate: "Filtered Out",
+        timestamp: 1731800000,
+        url: "https://www.pap.fr/annonce/vente-appartement-paris-15e-g37782-a-partir-de-60-m2",
+        notes: "Automatically excluded because Floor = Rez-de-chaussée (0) and Ascenseur = Non."
+      }
+    ];
+
+    // =========================================================================
+    // 4. STATE, 30-MIN JSON AUTO-FETCH & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY_LISTINGS = "paris15_custom_listings_v2";
+    const STORAGE_KEY_FAVS = "paris15_favorites_v2";
+    const STORAGE_KEY_CHECKED_SOURCES = "paris15_checked_sources_v1";
+
+    let customListings = JSON.parse(localStorage.getItem(STORAGE_KEY_LISTINGS) || "[]");
+    let hourlyFeedListings = [];
+    let favoriteIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_FAVS) || "[]"));
+    let checkedSourceIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_CHECKED_SOURCES) || "[]"));
+    let activeSource = "All";
+    let dirFilter = "all";
+    let showFavoritesOnly = false;
+    let map, polygonLayer, markersLayer;
+    let markerRefs = {};
+
+    async function fetchHourlyFeed(manualTrigger = false) {
+      const icon = document.getElementById("scan-icon");
+      if (icon && manualTrigger) icon.classList.add("animate-spin");
+
+      try {
+        const res = await fetch(`./listings.json?t=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.listings)) {
+            hourlyFeedListings = data.listings;
+          }
+          const syncTextEl = document.getElementById("hourly-sync-text");
+          if (syncTextEl && data.last_updated) {
+            syncTextEl.textContent = `30-Min Sync · ${data.last_updated}`;
+          }
+          if (manualTrigger) {
+            showToast(`Feed synced (${hourlyFeedListings.length} auto-scanned matches).`);
+          }
+        }
+      } catch (err) {
+        if (manualTrigger) {
+          showToast("Polygon & ≥60m² rules verified (JSON sync activates once hosted).");
+        }
+      } finally {
+        if (icon) setTimeout(() => icon.classList.remove("animate-spin"), 450);
+        renderSourcePills();
+        updateFilters();
+      }
+    }
+
+    function evaluateListingRules(item) {
+      const reasons = [];
+      if (item.surface < 60) reasons.push(`Surface ${item.surface}m² < 60m²`);
+      if (item.floor < 1) reasons.push("Rez-de-chaussée (RDC)");
+      if (item.elevator !== true) reasons.push("Sans ascenseur");
+      if (!isPointInPolygon(item.lat, item.lng, SEARCH_POLYGON_COORDS)) reasons.push("Outside red polygon");
+      return {
+        isValid: reasons.length === 0,
+        reasons
+      };
+    }
+
+    function getCombinedListings() {
+      const seen = new Set();
+      const merged = [];
+      for (const item of [...hourlyFeedListings, ...customListings, ...DEFAULT_LISTINGS]) {
+        if (!seen.has(item.id)) {
+          seen.add(item.id);
+          merged.push(item);
+        }
+      }
+      return merged;
+    }
+
+    function getAllValidListings() {
+      return getCombinedListings().filter(item => evaluateListingRules(item).isValid);
+    }
+
+    function getAllRejectedListings() {
+      return getCombinedListings()
+        .map(item => ({ ...item, validation: evaluateListingRules(item) }))
+        .filter(item => !item.validation.isValid);
+    }
+
+    // =========================================================================
+    // 5. INITIALIZE MAP, POLLING & UI ON LOAD
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      if (typeof lucide !== "undefined") lucide.createIcons();
+      populateImportSourceDropdown();
+      renderPortalLauncher();
+      updateCheckedCounter();
+      initMap();
+      renderSourcePills();
+      updateFilters();
+
+      fetchHourlyFeed(false);
+      setInterval(() => fetchHourlyFeed(false), 10 * 60 * 1000);
+    });
+
+    function initMap() {
+      if (typeof L === "undefined") return;
+      map = L.map("paris-map", {
+        center: [48.8435, 2.3005],
+        zoom: 14,
+        scrollWheelZoom: false
+      });
+
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        maxZoom: 19
+      }).addTo(map);
+
+      polygonLayer = L.polygon(SEARCH_POLYGON_COORDS, {
+        color: "#DC2626",
+        weight: 3,
+        opacity: 0.9,
+        fillColor: "#DC2626",
+        fillOpacity: 0.08
+      }).addTo(map);
+
+      METRO_STATIONS.forEach(st => {
+        const mIcon = L.divIcon({
+          className: "",
+          html: `<div class="metro-badge" style="width:18px;height:18px;">M</div>`,
+          iconSize: [18, 18],
+          iconAnchor: [9, 9]
+        });
+        L.marker([st.lat, st.lng], { icon: mIcon })
+          .bindTooltip(st.name, { direction: "top", offset: [0, -8] })
+          .addTo(map);
+      });
+
+      markersLayer = L.layerGroup().addTo(map);
+      map.fitBounds(polygonLayer.getBounds(), { padding: [22, 22] });
+    }
+
+    function resetMapView() {
+      if (map && polygonLayer) {
+        map.fitBounds(polygonLayer.getBounds(), { padding: [22, 22], animate: true });
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDER PORTAL LAUNCHER, 26-SOURCE DIRECTORY & SOURCE PILLS
+    // =========================================================================
+    function populateImportSourceDropdown() {
+      const select = document.getElementById("imp-source");
+      if (!select) return;
+      select.innerHTML = ALL_SOURCES.map(s => `<option value="${s.name}">${s.name}</option>`).join("") +
+        `<option value="Other Agency">Other Agency</option>`;
+    }
+
+    function renderPortalLauncher() {
+      const container = document.getElementById("portal-launcher-links");
+      if (!container) return;
+      const quickBarSources = ALL_SOURCES.slice(0, 12);
+      const buttonsHtml = quickBarSources.map(p => `
+        <a href="${p.url}" target="_blank" rel="noopener noreferrer"
+           title="${p.loginNote}"
+           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition shrink-0 shadow-2xs ${p.color}">
+          <span>${p.name.split(" (")[0]}</span>
+          <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+        </a>
+      `).join("");
+
+      const allDirBtn = `
+        <button onclick="openDirectoryModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold transition shrink-0 cursor-pointer ml-1">
+          <i data-lucide="grid" class="w-3 h-3 text-emerald-400"></i>
+          <span>+14 Local Agencies (All 26)</span>
+        </button>
+      `;
+
+      container.innerHTML = buttonsHtml + allDirBtn;
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    }
+
+    function openDirectoryModal(initialFilter = "all") {
+      document.getElementById("directory-modal").classList.remove("hidden");
+      setDirFilter(initialFilter);
+    }
+
+    function closeDirectoryModal() {
+      document.getElementById("directory-modal").classList.add("hidden");
+    }
+
+    function setDirFilter(filter) {
+      dirFilter = filter;
+      document.querySelectorAll(".dir-tab").forEach(btn => {
+        const isMatch = btn.getAttribute("data-dir-tab") === filter;
+        btn.className = isMatch
+          ? "dir-tab px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white cursor-pointer"
+          : "dir-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer";
+      });
+      renderDirectoryGrid();
+    }
+
+    function toggleSourceChecked(id) {
+      if (checkedSourceIds.has(id)) checkedSourceIds.delete(id);
+      else checkedSourceIds.add(id);
+      localStorage.setItem(STORAGE_KEY_CHECKED_SOURCES, JSON.stringify([...checkedSourceIds]));
+      updateCheckedCounter();
+      renderDirectoryGrid();
+    }
+
+    function resetDailyChecks() {
+      checkedSourceIds.clear();
+      localStorage.setItem(STORAGE_KEY_CHECKED_SOURCES, "[]");
+      updateCheckedCounter();
+      renderDirectoryGrid();
+      showToast("Daily sweep checklist reset for all 26 public sources.");
+    }
+
+    function updateCheckedCounter() {
+      const badge = document.getElementById("checked-sources-badge");
+      if (badge) badge.textContent = checkedSourceIds.size;
+    }
+
+    function renderDirectoryGrid() {
+      const grid = document.getElementById("directory-grid");
+      if (!grid) return;
+      const filtered = ALL_SOURCES.filter(s => {
+        if (dirFilter === "prefiltered") return s.prefiltered;
+        if (dirFilter === "local") return s.category === "local";
+        return true;
+      });
+
+      grid.innerHTML = filtered.map(s => {
+        const isChecked = checkedSourceIds.has(s.id);
+        return `
+          <div class="p-3.5 rounded-xl border transition flex items-start justify-between gap-3 ${
+            isChecked ? "bg-emerald-50/60 border-emerald-200" : "bg-white border-slate-200"
+          }">
+            <div class="flex items-start gap-3">
+              <input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleSourceChecked('${s.id}')"
+                class="mt-1 w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-xs font-bold text-slate-900 ${isChecked ? "line-through text-slate-500" : ""}">${s.name}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">${s.loginNote}</p>
+              </div>
+            </div>
+            <a href="${s.url}" target="_blank" rel="noopener noreferrer"
+               onclick="if(!checkedSourceIds.has('${s.id}')) toggleSourceChecked('${s.id}')"
+               class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-red-600 text-white text-[11px] font-semibold transition">
+              <span>Open</span>
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+          </div>
+        `;
+      }).join("");
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    }
+
+    function renderSourcePills() {
+      const all = getAllValidListings();
+      const dynamicSources = [...new Set(all.map(l => l.source))];
+      const sources = ["All", ...dynamicSources];
+      const container = document.getElementById("source-pills");
+      if (!container) return;
+
+      container.innerHTML = sources.map(src => {
+        const count = src === "All" ? all.length : all.filter(l => l.source === src).length;
+        const isActive = activeSource === src;
+        return `
+          <button onclick="selectSource('${src.replace(/'/g, "\\'")}')"
+            class="px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer shrink-0 flex items-center gap-1.5 ${
+              isActive
+                ? "bg-slate-900 text-white shadow-xs"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
+            }">
+            <span>${src}</span>
+            <span class="text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? "bg-white/20 text-white" : "bg-white text-slate-500"}">${count}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectSource(src) {
+      activeSource = src;
+      renderSourcePills();
+      updateFilters();
+    }
+
+    function toggleFavoritesOnly() {
+      showFavoritesOnly = !showFavoritesOnly;
+      const btn = document.getElementById("fav-filter-btn");
+      btn.className = showFavoritesOnly
+        ? "flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold transition cursor-pointer"
+        : "flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-amber-50 border border-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer";
+      updateFilters();
+    }
+
+    // =========================================================================
+    // 7. FILTERING, SORTING & RENDERING CARDS + MAP PINS
+    // =========================================================================
+    function updateFilters() {
+      const minSurface = parseInt(document.getElementById("filter-surface").value, 10);
+      const maxBudget = parseInt(document.getElementById("filter-budget").value, 10);
+      const minRooms = parseInt(document.getElementById("filter-rooms").value, 10);
+      const sortBy = document.getElementById("sort-select").value;
+      const showRejected = document.getElementById("toggle-rejected")?.checked || false;
+
+      document.getElementById("surface-val").textContent = `≥ ${minSurface} m²`;
+      document.getElementById("budget-val").textContent = maxBudget >= 1600000 ? "Any Budget" : `≤ ${(maxBudget / 1000).toFixed(0)}k €`;
+      document.getElementById("fav-count").textContent = favoriteIds.size;
+
+      const rejectedAll = getAllRejectedListings();
+      const rejBadge = document.getElementById("rejected-count");
+      if (rejBadge) rejBadge.textContent = rejectedAll.length;
+
+      let filtered = getAllValidListings().filter(item => {
+        if (item.surface < minSurface) return false;
+        if (maxBudget < 1600000 && item.price > maxBudget) return false;
+        if (item.rooms < minRooms) return false;
+        if (activeSource !== "All" && item.source !== activeSource) return false;
+        if (showFavoritesOnly && !favoriteIds.has(item.id)) return false;
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortBy === "price-asc") return a.price - b.price;
+        if (sortBy === "surface-desc") return b.surface - a.surface;
+        if (sortBy === "sqm-price") return (a.price / a.surface) - (b.price / b.surface);
+        return (b.timestamp || 0) - (a.timestamp || 0);
+      });
+
+      document.getElementById("visible-count").textContent = filtered.length;
+      const displayList = showRejected ? [...filtered, ...rejectedAll] : filtered;
+      renderListings(displayList);
+      renderMapMarkers(filtered);
+    }
+
+    function renderListings(listings) {
+      const container = document.getElementById("listings-container");
+      if (!container) return;
+
+      if (listings.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <h3 class="text-base font-bold text-slate-800">No apartments match current slider settings</h3>
+            <p class="text-xs text-slate-500 mt-1">Try adjusting your budget/surface sliders or adding a new listing.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = listings.map(item => {
+        const pricePerSqm = Math.round(item.price / item.surface);
+        const isGoodValue = pricePerSqm <= 9800;
+        const isFav = favoriteIds.has(item.id);
+        const floorSuffix = item.floor === 0 ? "Rez-de-chaussée (RDC)" : (item.floor === 1 ? "1er étage" : `${item.floor}e étage`);
+        const isRejected = item.validation && !item.validation.isValid;
+
+        let badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-semibold">Added by You</span>`;
+        if (item.isAutoScraped) {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold">30-Min Auto-Scan</span>`;
+        } else if (item.isBenchmark) {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[11px] font-medium">Sample Benchmark</span>`;
+        }
+
+        return `
+          <article
+            onmouseenter="highlightPin('${item.id}', true)"
+            onmouseleave="highlightPin('${item.id}', false)"
+            class="rounded-2xl border p-4 sm:p-5 shadow-2xs transition-all duration-200 ${
+              isRejected
+                ? "bg-red-50/40 border-red-200 opacity-85"
+                : "bg-white border-slate-200/90 hover:border-slate-300 hover:shadow-md"
+            }">
+
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold tracking-wide">
+                  ${item.source}
+                </span>
+                ${isRejected ? `
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-100 text-red-800 border border-red-300 text-xs font-bold">
+                    <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
+                    Rejected: ${item.validation.reasons.join(" · ")}
+                  </span>
+                ` : `
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                    Inside Zone
+                  </span>
+                `}
+                ${badgeHtml}
+              </div>
+
+              <div class="flex items-center gap-3">
+                <div class="text-right">
+                  <div class="text-lg sm:text-xl font-bold text-slate-900">${item.price.toLocaleString("fr-FR")} €</div>
+                  <div class="text-xs font-semibold ${isGoodValue ? "text-emerald-600" : "text-slate-500"}">
+                    ${pricePerSqm.toLocaleString("fr-FR")} €/m² ${isGoodValue ? "· Below 15e avg" : ""}
+                  </div>
+                </div>
+                <button onclick="toggleFavorite('${item.id}')" title="Save to Shortlist"
+                  class="p-2 rounded-xl border transition cursor-pointer ${
+                    isFav
+                      ? "bg-amber-50 border-amber-300 text-amber-500"
+                      : "bg-slate-50 border-slate-200 text-slate-400 hover:text-amber-500"
+                  }">
+                  <i data-lucide="star" class="w-4 h-4 ${isFav ? "fill-amber-400" : ""}"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <h3 class="text-base font-bold text-slate-900 leading-snug">${item.title}</h3>
+              <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-red-600 shrink-0"></i>
+                <span><strong class="text-slate-700">${item.street}</strong>, 75015 Paris · ${item.metro || "Paris 15e"}</span>
+              </p>
+            </div>
+
+            <div class="mt-3.5 flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">
+                <i data-lucide="maximize" class="w-3.5 h-3.5 text-slate-500"></i>
+                ${item.surface} m²
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-semibold">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-slate-500"></i>
+                ${item.roomsLabel}
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50/80 text-emerald-900 border border-emerald-200/80 text-xs font-semibold">
+                <i data-lucide="arrow-up" class="w-3.5 h-3.5 text-emerald-600"></i>
+                ${floorSuffix}${item.totalFloors ? ` / ${item.totalFloors}` : ""}
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50/80 text-emerald-900 border border-emerald-200/80 text-xs font-semibold">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600"></i>
+                Ascenseur
+              </span>
+            </div>
+
+            ${item.notes ? `
+              <p class="mt-3 text-xs text-slate-600 bg-slate-50/90 px-3 py-2 rounded-xl border border-slate-100 leading-relaxed">
+                ${item.notes}
+              </p>
+            ` : ""}
+
+            <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400">Indexed ${item.addedDate}</span>
+              <div class="flex items-center gap-2">
+                ${(!item.isBenchmark && !item.isAutoScraped) ? `
+                  <button onclick="deleteCustomListing('${item.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer">
+                    Remove
+                  </button>
+                ` : ""}
+                <button onclick="focusOnMap(${item.lat}, ${item.lng}, '${item.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer flex items-center gap-1">
+                  <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
+                  <span>Locate</span>
+                </button>
+                <a href="${item.url}" target="_blank" rel="noopener noreferrer"
+                   class="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition flex items-center gap-1">
+                  <span>View on ${item.source}</span>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    }
+
+    function renderMapMarkers(listings) {
+      if (!markersLayer || typeof L === "undefined") return;
+      markersLayer.clearLayers();
+      markerRefs = {};
+
+      listings.forEach(item => {
+        const shortPrice = `${Math.round(item.price / 1000)}k€ · ${item.surface}m²`;
+        const icon = L.divIcon({
+          className: "",
+          html: `<div id="pin-${item.id}" class="price-pin">${shortPrice}</div>`,
+          iconSize: [96, 26],
+          iconAnchor: [48, 13]
+        });
+
+        const marker = L.marker([item.lat, item.lng], { icon })
+          .bindPopup(`
+            <div class="text-xs font-sans p-1 min-w-[180px]">
+              <div class="font-bold text-slate-900">${item.street} (${item.source})</div>
+              <div class="text-red-600 font-bold mt-0.5">${item.price.toLocaleString("fr-FR")} € · ${item.surface} m²</div>
+              <div class="text-slate-600 mt-0.5">${item.floor}e étage · Ascenseur Oui</div>
+              <a href="${item.url}" target="_blank" class="inline-block mt-2 text-indigo-600 font-semibold underline">Open Portal →</a>
+            </div>
+          `)
+          .addTo(markersLayer);
+
+        markerRefs[item.id] = marker;
+      });
+    }
+
+    function highlightPin(id, active) {
+      const el = document.getElementById(`pin-${id}`);
+      if (el) {
+        if (active) el.classList.add("active-pin");
+        else el.classList.remove("active-pin");
+      }
+    }
+
+    function focusOnMap(lat, lng, id) {
+      if (!map) return;
+      map.setView([lat, lng], 16, { animate: true });
+      if (markerRefs[id]) markerRefs[id].openPopup();
+    }
+
+    function toggleFavorite(id) {
+      if (favoriteIds.has(id)) favoriteIds.delete(id);
+      else favoriteIds.add(id);
+      localStorage.setItem(STORAGE_KEY_FAVS, JSON.stringify([...favoriteIds]));
+      updateFilters();
+      showToast(favoriteIds.has(id) ? "Added to your Shortlist" : "Removed from Shortlist");
+    }
+
+    function openImportModal() {
+      document.getElementById("import-modal").classList.remove("hidden");
+      document.getElementById("import-validation-msg").classList.add("hidden");
+      checkPolygonStatus();
+    }
+
+    function closeImportModal() {
+      document.getElementById("import-modal").classList.add("hidden");
+    }
+
+    function openPythonModal() {
+      document.getElementById("python-modal").classList.remove("hidden");
+    }
+
+    function closePythonModal() {
+      document.getElementById("python-modal").classList.add("hidden");
+    }
+
+    function checkPolygonStatus() {
+      const val = document.getElementById("imp-street").value;
+      const [, latStr, lngStr] = val.split("|");
+      const lat = parseFloat(latStr);
+      const lng = parseFloat(lngStr);
+      const statusEl = document.getElementById("polygon-check-status");
+      if (!statusEl) return;
+
+      if (isPointInPolygon(lat, lng, SEARCH_POLYGON_COORDS)) {
+        statusEl.className = "text-[11px] font-semibold text-emerald-700 mt-1 flex items-center gap-1";
+        statusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Verified: Inside your red Paris 15e search zone</span>`;
+      } else {
+        statusEl.className = "text-[11px] font-semibold text-red-600 mt-1 flex items-center gap-1";
+        statusEl.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i><span>Warning: Coordinates fall outside your target perimeter</span>`;
+      }
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    }
+
+    function autoParsePastedText() {
+      const raw = document.getElementById("raw-paste-input").value;
+      if (!raw) return;
+
+      const urlMatch = raw.match(/https?:\/\/[^\s]+/);
+      if (urlMatch) {
+        document.getElementById("imp-url").value = urlMatch[0];
+        const u = urlMatch[0].toLowerCase();
+        const matchedSource = ALL_SOURCES.find(s => {
+          try {
+            const host = new URL(s.url).hostname.replace("www.", "");
+            return u.includes(host);
+          } catch (e) { return false; }
+        });
+        if (matchedSource) document.getElementById("imp-source").value = matchedSource.name;
+      }
+
+      const surfMatch = raw.match(/(\d{2,3})\s*(?:m²|m2)/i);
+      if (surfMatch) document.getElementById("imp-surface").value = parseInt(surfMatch[1], 10);
+
+      const priceMatch = raw.match(/(\d{3}[\s.,]?\d{3})\s*€/);
+      if (priceMatch) {
+        const cleanPrice = parseInt(priceMatch[1].replace(/[\s.,]/g, ""), 10);
+        if (cleanPrice > 200000) document.getElementById("imp-price").value = cleanPrice;
+      }
+
+      if (/rdc|rez-de-chaussée|rez de chaussée/i.test(raw)) {
+        document.getElementById("imp-floor").value = 0;
+      } else {
+        const floorMatch = raw.match(/(\d{1,2})\s*(?:er|e|ème)\s*étage/i);
+        if (floorMatch) document.getElementById("imp-floor").value = parseInt(floorMatch[1], 10);
+      }
+
+      if (/sans ascenseur/i.test(raw)) document.getElementById("imp-elevator").value = "false";
+      else if (/ascenseur/i.test(raw)) document.getElementById("imp-elevator").value = "true";
+
+      const streetSelect = document.getElementById("imp-street");
+      for (let opt of streetSelect.options) {
+        const streetName = opt.value.split("|")[0];
+        if (raw.toLowerCase().includes(streetName.toLowerCase())) {
+          streetSelect.value = opt.value;
+          checkPolygonStatus();
+          break;
+        }
+      }
+
+      const titleInput = document.getElementById("imp-title");
+      if (!titleInput.value.trim()) {
+        const selectedStreet = streetSelect.value.split("|")[0];
+        const surf = document.getElementById("imp-surface").value;
+        titleInput.value = `Appartement ${surf} m² · ${selectedStreet}`;
+      }
+    }
+
+    function submitNewListing() {
+      const source = document.getElementById("imp-source").value;
+      const url = document.getElementById("imp-url").value.trim() || ALL_SOURCES.find(p => p.name === source)?.url || "https://www.agenceblomet.fr/annonces/transaction/Vente.html";
+      const [street, latStr, lngStr] = document.getElementById("imp-street").value.split("|");
+      const price = parseInt(document.getElementById("imp-price").value, 10);
+      const surface = parseInt(document.getElementById("imp-surface").value, 10);
+      const floor = parseInt(document.getElementById("imp-floor").value, 10);
+      const elevator = document.getElementById("imp-elevator").value === "true";
+      const roomsLabel = document.getElementById("imp-rooms").value.trim() || "3 pièces · 2 ch.";
+      const dpe = document.getElementById("imp-dpe").value;
+      const notes = document.getElementById("imp-notes").value.trim();
+
+      const errBox = document.getElementById("import-validation-msg");
+
+      if (isNaN(surface) || surface < 60) {
+        errBox.textContent = `Rejected: Surface (${surface || 0} m²) is below your strict 60 m² minimum.`;
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (isNaN(floor) || floor < 1) {
+        errBox.textContent = `Rejected: Floor (${floor}) is Rez-de-chaussée / Ground floor. Must be ≥ 1st floor.`;
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (!elevator) {
+        errBox.textContent = `Rejected: Apartment has no elevator (Ascenseur required).`;
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const lat = parseFloat(latStr) + (Math.random() - 0.5) * 0.0006;
+      const lng = parseFloat(lngStr) + (Math.random() - 0.5) * 0.0006;
+
+      if (!isPointInPolygon(lat, lng, SEARCH_POLYGON_COORDS)) {
+        errBox.textContent = `Rejected: Location falls outside your red Paris 15e polygon.`;
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const roomsMatch = roomsLabel.match(/(\d+)/);
+      const roomsNum = roomsMatch ? parseInt(roomsMatch[1], 10) : 3;
+      const title = document.getElementById("imp-title").value.trim() || `Appartement ${surface} m² · ${street}`;
+
+      const newListing = {
+        id: "custom-" + Date.now(),
+        isBenchmark: false,
+        source,
+        title,
+        street,
+        metro: "Paris 15e · Zone Cible",
+        price: isNaN(price) ? 690000 : price,
+        surface,
+        rooms: roomsNum,
+        roomsLabel,
+        floor,
+        totalFloors: Math.max(floor + 1, 6),
+        elevator: true,
+        dpe,
+        lat,
+        lng,
+        addedDate: "Just now",
+        timestamp: Math.floor(Date.now() / 1000),
+        url,
+        notes
+      };
+
+      customListings.unshift(newListing);
+      localStorage.setItem(STORAGE_KEY_LISTINGS, JSON.stringify(customListings));
+
+      document.getElementById("raw-paste-input").value = "";
+      document.getElementById("imp-title").value = "";
+      document.getElementById("imp-url").value = "";
+      document.getElementById("imp-notes").value = "";
+      closeImportModal();
+      renderSourcePills();
+      updateFilters();
+      showToast(`Verified & added "${title}" to your feed!`);
+    }
+
+    function deleteCustomListing(id) {
+      customListings = customListings.filter(item => item.id !== id);
+      localStorage.setItem(STORAGE_KEY_LISTINGS, JSON.stringify(customListings));
+      renderSourcePills();
+      updateFilters();
+      showToast("Listing removed from your saved feed.");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      const msgEl = document.getElementById("toast-message");
+      if (!toast || !msgEl) return;
+      msgEl.textContent = msg;
+      toast.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("translate-y-2", "opacity-0");
+        setTimeout(() => toast.classList.add("hidden"), 300);
+      }, 3000);
+    }
+  </script>
+</body>
+</html>

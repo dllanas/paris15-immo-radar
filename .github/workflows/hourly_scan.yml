@@ -1,0 +1,39 @@
+name: Every-30-Min Paris 15e Real Estate Scan
+
+on:
+  schedule:
+    # Runs every 30 minutes (at :00 and :30 past every hour)
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    # Allows you to trigger a scan manually anytime from the GitHub Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  scan-apartments:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install requests beautifulsoup4 shapely
+
+      - name: Run 30-min Paris 15e scraper & polygon filter
+        run: |
+          python scraper.py
+
+      - name: Commit and push updated listings.json
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add listings.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "30-min Paris 15e listing update" && git push)
