@@ -1,11 +1,11 @@
 {
-  "last_discovered": "2026-11-29 16:25 UTC (verified HTTP 200 core catalog)",
-  "scope": "France entière (100% public, URLs vérifiées HTTP 200 — seul l'appartement est filtré sur Paris 15e)",
+  "last_discovered": "2026-11-29 18:02 UTC",
+  "scope": "France entière (100% public, sans authentification — seul l'appartement est filtré sur Paris 15e)",
   "counts": {
-    "total": 30,
+    "total": 31,
     "core": 30,
-    "discovered": 0,
-    "new_this_run": 0
+    "discovered": 1,
+    "new_this_run": 1
   },
   "sources": [
     {
@@ -307,6 +307,17 @@
       "priority": "core",
       "parser": "poliris_camus",
       "note": "Conseil résidentiel Paris 15e"
+    },
+    {
+      "id": "sirene-parisimmobilier-fr",
+      "name": "Paris Immobilier",
+      "url": "https://www.parisimmobilier.fr/annonces/transaction/Vente.html",
+      "category": "discovered_sirene",
+      "scope": "france_wide",
+      "priority": "discovered",
+      "parser": "auto",
+      "note": "Agence SIRENE 68.31Z (Saint-Paul) — catalogue /vente résolu",
+      "discovered_at": "2026-11-29"
     }
   ]
 }
