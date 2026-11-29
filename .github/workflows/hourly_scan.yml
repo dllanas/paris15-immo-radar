@@ -10,9 +10,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: paris15-scan
+  cancel-in-progress: false
+
 jobs:
   scan-apartments:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
@@ -25,7 +30,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install requests beautifulsoup4 shapely
+          pip install --no-cache-dir requests beautifulsoup4 shapely
 
       - name: Run 30-min Paris 15e scraper & polygon filter
         run: |
@@ -36,4 +41,10 @@ jobs:
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
           git add listings.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "30-min Paris 15e listing update" && git push)
+          if git diff --quiet && git diff --staged --quiet; then
+            echo "No changes to listings.json"
+          else
+            git commit -m "30-min Paris 15e listing update"
+            git pull --rebase origin main || true
+            git push
+          fi

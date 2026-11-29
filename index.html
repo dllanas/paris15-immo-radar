@@ -86,6 +86,15 @@
       transform: scale(1.12);
       z-index: 1000 !important;
     }
+    .price-pin.verify-pin {
+      background: #D97706;
+      border: 2px dashed #FEF3C7;
+      box-shadow: 0 4px 10px rgba(217, 119, 6, 0.35);
+    }
+    .price-pin.verify-pin:hover, .price-pin.verify-pin.active-pin {
+      background: #1E293B;
+      border-style: solid;
+    }
     .leaflet-container {
       font-family: 'Inter', sans-serif !important;
       z-index: 10;
@@ -268,17 +277,37 @@
 
       <!-- Left Column: Curated & Saved Listings Feed -->
       <div class="lg:col-span-7 flex flex-col gap-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-white px-4 py-3 rounded-xl border border-slate-200/80">
-          <div class="flex items-center gap-2">
-            <span class="text-sm font-bold text-slate-900"><span id="visible-count">0</span> Matching Apartments (≥ 60 m²)</span>
-            <span class="text-xs text-slate-400">·</span>
-            <span class="text-xs text-slate-500">Paris 15e Avg: <strong class="text-slate-700">9,650 €/m²</strong></span>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 flex flex-col gap-3">
+          <!-- Feed Mode Tabs: Strict Verified vs Needs Verification -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/70">
+              <button onclick="setFeedTab('verified')" id="tab-verified"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-2xs transition cursor-pointer flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+                <span>Verified Matches (<span id="verified-tab-count">0</span>)</span>
+              </button>
+              <button onclick="setFeedTab('needs_verification')" id="tab-verify"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center gap-1.5">
+                <i data-lucide="help-circle" class="w-3.5 h-3.5 text-amber-500"></i>
+                <span>Needs Verification (<span id="verify-tab-count">0</span>)</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs text-slate-500">
+              <span class="hidden sm:inline">Paris 15e Avg: <strong class="text-slate-700">9,650 €/m²</strong></span>
+              <button onclick="openDirectoryModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold transition cursor-pointer">
+                <i data-lucide="list-checks" class="w-3.5 h-3.5 text-emerald-600"></i>
+                <span>26-Source Checklist</span>
+              </button>
+            </div>
           </div>
-          <div class="flex items-center gap-2 text-xs text-slate-500">
-            <button onclick="openDirectoryModal()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold transition cursor-pointer">
-              <i data-lucide="list-checks" class="w-3.5 h-3.5 text-emerald-600"></i>
-              <span>Daily 26-Source Checklist</span>
-            </button>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+            <span class="font-semibold text-slate-700"><span id="visible-count">0</span> shown <span id="feed-mode-hint" class="font-normal text-slate-500">· Strictly ≥60m², ≥1er étage, Ascenseur, inside zone</span></span>
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 cursor-pointer select-none">
+              <input type="checkbox" id="toggle-benchmarks" onchange="updateFilters()" class="rounded border-slate-300 text-slate-700" />
+              <span>Include sample benchmarks</span>
+            </label>
           </div>
         </div>
 
@@ -358,8 +387,19 @@
           </div>
 
           <div class="sm:col-span-2">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Street / Micro-location inside Polygon *</label>
-            <select id="imp-street" onchange="checkPolygonStatus()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-800">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Any Paris 15e Street / Address (Live Geocoder)</label>
+            <div class="flex gap-2 mb-2">
+              <input id="imp-custom-address" type="text" placeholder="e.g. 42 Rue Ferdinand Fabre or Rue de la Convention" class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800" />
+              <button type="button" onclick="geocodeCustomAddress()" id="geocode-btn" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer shrink-0">
+                Geocode & Verify
+              </button>
+            </div>
+            <input type="hidden" id="imp-geocoded-lat" value="" />
+            <input type="hidden" id="imp-geocoded-lng" value="" />
+            <input type="hidden" id="imp-geocoded-label" value="" />
+
+            <label class="block text-[11px] font-semibold text-slate-500 mb-1">Or pick a common street inside Polygon:</label>
+            <select id="imp-street" onchange="clearGeocodedAddress(); checkPolygonStatus()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-800">
               <option value="Rue Lecourbe|48.8428|2.3018">Rue Lecourbe (Cambronne / Volontaires)</option>
               <option value="Rue Blomet|48.8415|2.3032">Rue Blomet (Vaugirard / Sèvres-Lecourbe)</option>
               <option value="Rue Mademoiselle|48.8442|2.2974">Rue Mademoiselle (Commerce / Cambronne)</option>
@@ -373,6 +413,10 @@
               <option value="Rue Fondary|48.8475|2.2955">Rue Fondary (La Motte-Picquet / Commerce)</option>
               <option value="Rue de l'Abbé Groult|48.8398|2.2985">Rue de l'Abbé Groult (Convention / Vaugirard)</option>
               <option value="Rue Saint-Lambert|48.8395|2.2935">Rue Saint-Lambert (Boucicaut / Convention)</option>
+              <option value="Rue de Vaugirard|48.8405|2.3010">Rue de Vaugirard (Vaugirard / Volontaires)</option>
+              <option value="Rue de la Convention|48.8390|2.2965">Rue de la Convention (Convention / Boucicaut)</option>
+              <option value="Avenue Félix Faure|48.8422|2.2925">Avenue Félix Faure (Félix Faure / Boucicaut)</option>
+              <option value="Rue du Commerce|48.8455|2.2946">Rue du Commerce (Commerce / Émile Zola)</option>
             </select>
             <p id="polygon-check-status" class="text-[11px] font-semibold text-emerald-700 mt-1 flex items-center gap-1">
               <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
@@ -442,15 +486,22 @@
         </button>
       </div>
 
-      <div class="p-6 space-y-3 text-xs text-slate-700 leading-relaxed">
+      <div class="p-6 space-y-4 text-xs text-slate-700 leading-relaxed max-h-[75vh] overflow-y-auto">
         <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
-          <strong>Already Wired In This Page:</strong> Every time you open this site (and automatically every 10 minutes while the tab is open), it fetches <code class="bg-emerald-100 px-1 rounded">./listings.json</code> and merges any newly discovered apartments onto your map and feed.
+          <strong>Already Wired In This Page:</strong> Every time you open this site (and automatically every 10 minutes while the tab is open), it fetches <code class="bg-emerald-100 px-1 rounded">./listings.json</code> and merges both <strong>Verified Matches</strong> and <strong>Needs Verification</strong> listings onto your map and feed.
         </div>
-        <ol class="list-decimal pl-5 space-y-2">
-          <li>GitHub Actions runs <code class="bg-slate-100 px-1 rounded">scraper.py</code> <strong>every 30 minutes</strong> (<code class="bg-slate-100 px-1 rounded">*/30 * * * *</code>) across all public Paris 15e agency websites.</li>
-          <li>Each discovered listing is geocoded via France's official <code class="bg-slate-100 px-1 rounded">api-adresse.data.gouv.fr</code> and filtered strictly against your red polygon + <code class="bg-slate-100 px-1 rounded">≥60m²</code> + <code class="bg-slate-100 px-1 rounded">≥1er étage</code> + <code class="bg-slate-100 px-1 rounded">ascenseur</code>.</li>
-          <li>Matches are committed automatically to <code class="bg-slate-100 px-1 rounded">listings.json</code> and appear here immediately.</li>
+        <ol class="list-decimal pl-5 space-y-1.5">
+          <li>GitHub Actions runs <code class="bg-slate-100 px-1 rounded">scraper.py</code> <strong>every 30 minutes</strong> (<code class="bg-slate-100 px-1 rounded">*/30 * * * *</code>) across all public Paris 15e agency catalogs with per-agency parsers & detail-page enrichment.</li>
+          <li>Each candidate is geocoded via <code class="bg-slate-100 px-1 rounded">api-adresse.data.gouv.fr</code> and classified as <strong>Verified</strong> (all 4 rules strictly confirmed) or <strong>Needs Verification</strong> (Paris 15e ≥60m², not disqualified, missing 1+ explicit field).</li>
+          <li>Sold listings are automatically pruned after 3 missed scans and updates are published to GitHub Pages via <code class="bg-slate-100 px-1 rounded">listings.json</code>.</li>
         </ol>
+
+        <div class="pt-2 border-t border-slate-100">
+          <h4 class="font-bold text-slate-900 mb-2">Last Automated Scan Health (Per Source)</h4>
+          <div id="source-health-container" class="text-[11px] text-slate-500">
+            No live scan diagnostics loaded yet — run the GitHub Action or <code class="bg-slate-100 px-1 rounded">python scraper.py</code>.
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -532,30 +583,30 @@
     const ALL_SOURCES = [
       { id: "breteuilhomes", name: "Breteuil Homes (15e ≥60m²)", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned + Pre-filtered ≥60m²", color: "bg-slate-800 text-white hover:bg-slate-900", url: "https://breteuilhomes.com/achat/paris?surface=60&subAreas=15eme" },
       { id: "agenceblomet", name: "Agence Blomet (Ventes)", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned + Heart of polygon", color: "bg-slate-800 text-white hover:bg-slate-900", url: "https://www.agenceblomet.fr/annonces/transaction/Vente.html" },
-      { id: "seloger", name: "SeLoger", category: "portal", prefiltered: true, loginRequired: false, loginNote: "Pre-filtered Paris 15e ≥60m²", color: "bg-red-600 text-white hover:bg-red-700", url: "https://www.seloger.com/list.htm?projects=2&types=1&places=[{ci:750115}]&surface=60/NaN" },
-      { id: "pap", name: "PAP (De Particulier à Particulier)", category: "portal", prefiltered: true, loginRequired: false, loginNote: "Direct owner listings — no agency fees", color: "bg-sky-700 text-white hover:bg-sky-800", url: "https://www.pap.fr/annonce/vente-appartement-paris-15e-g37782-a-partir-de-60-m2" },
+      { id: "seloger", name: "SeLoger", category: "portal", prefiltered: true, loginRequired: false, loginNote: "Manual 1-click search (anti-bot protected)", color: "bg-red-600 text-white hover:bg-red-700", url: "https://www.seloger.com/list.htm?projects=2&types=1&places=[{ci:750115}]&surface=60/NaN" },
+      { id: "pap", name: "PAP (De Particulier à Particulier)", category: "portal", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned — direct owners, no agency fees", color: "bg-sky-700 text-white hover:bg-sky-800", url: "https://www.pap.fr/annonce/vente-appartements-paris-15e-g37782-a-partir-de-60-m2" },
       { id: "logicimmo", name: "Logic-Immo", category: "portal", prefiltered: true, loginRequired: false, loginNote: "Public portal (SeLoger group)", color: "bg-rose-700 text-white hover:bg-rose-800", url: "https://www.logic-immo.com/" },
-      { id: "figaro", name: "Figaro Immobilier", category: "portal", prefiltered: true, loginRequired: false, loginNote: "Pre-filtered Paris 15e ≥60m²", color: "bg-blue-900 text-white hover:bg-blue-950", url: "https://immobilier.lefigaro.fr/annonces/immobilier-vente-appartement-paris+15eme+75015.html?surfaceMin=60" },
-      { id: "hosman", name: "Hosman", category: "portal", prefiltered: true, loginRequired: false, loginNote: "Fixed-fee modern agency", color: "bg-emerald-700 text-white hover:bg-emerald-800", url: "https://www.hosman.co/acheter/paris-15e" },
-      { id: "orpi15", name: "Orpi Paris 15e", category: "local", prefiltered: true, loginRequired: false, loginNote: "Pre-filtered Paris 15e ≥60m²", color: "bg-red-800 text-white hover:bg-red-900", url: "https://www.orpi.com/recherche/buy?realEstateTypes[]=appartement&locations[0][value]=75015&surface[min]=60" },
-      { id: "laforet15", name: "Laforêt Paris 15e", category: "local", prefiltered: true, loginRequired: false, loginNote: "Pre-filtered Paris 15e ≥60m²", color: "bg-blue-700 text-white hover:bg-blue-800", url: "https://www.laforet.com/acheter/rechercher?filter[types][]=apartment&filter[cities][]=75115&filter[surface_min]=60" },
-      { id: "lagencedu15", name: "L'Agence du 15", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned independent 75015 agency", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.lagencedu15.fr/lagence/" },
-      { id: "agenceimmotec", name: "Agence Immotec", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned local agency", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://agence-immotec.com/" },
-      { id: "smayorkas", name: "S. Mayorkas Immobilier", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned boutique 15e agency", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.s-mayorkas.com/contact.html" },
-      { id: "agenceimmoparis15", name: "Agence Immobilière Paris 15", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned neighborhood agency", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.agenceimmobiliereparis15.fr/contact.html" },
-      { id: "immobiliereparis15", name: "Immobilière Paris 15", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned neighborhood agency", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.immobiliereparis15.fr/contact" },
-      { id: "city15", name: "City 15 Immobilier", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned Paris 15e agency", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.city-15-immobilier.fr/agence-immobiliere-paris15" },
-      { id: "levine", name: "Lévine Immobilier", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned independent agency", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://levine-immobilier.fr/" },
-      { id: "bonvallet", name: "Cabinet Bonvallet", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned family cabinet", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://cabinet-bonvallet.com/fr/" },
-      { id: "richou", name: "Conseil Richou Immobilier", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned residential advisory", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.conseil-richou-immobilier.fr/content/3/qui-sommes-nous.html" },
-      { id: "labonneagence", name: "La Bonne Agence", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned local 75015 agency", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://la-bonne-agence.com/index.php/contact/" },
-      { id: "marnie", name: "Groupe Marnie Immobilier", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned (in 15e since 1993)", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.marnieimmobilier.com/content/3/le-groupe-marnie-immobilier-a-vos-cotes-depuis-1993.html" },
-      { id: "fredelion-convention", name: "Fredélion Paris 15 Convention", category: "local", prefiltered: false, loginRequired: false, loginNote: "Southern polygon border", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://paris-15-convention.fredelion.com/fr/nous-contacter" },
-      { id: "fredelion-stcharles", name: "Fredélion Paris 15 Saint-Charles", category: "local", prefiltered: false, loginRequired: false, loginNote: "West of Commerce / Félix Faure", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.fredelion.com/fr/nos-agences/fredelion-paris-15-saint-charles/" },
-      { id: "fredelion-sevres", name: "Fredélion Paris 15 Sèvres-Lecourbe", category: "local", prefiltered: false, loginRequired: false, loginNote: "Northern polygon border", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.fredelion.com/fr/nos-agences/fredelion-paris-15-sevres-lecourbe/" },
-      { id: "c21-charlesmichels", name: "Century 21 Charles Michels", category: "local", prefiltered: false, loginRequired: false, loginNote: "Near Commerce / Émile Zola", color: "bg-amber-700 text-white hover:bg-amber-800", url: "https://century21-paris.fr/agences/charles-michels/" },
-      { id: "c21-mottepicquet", name: "Century 21 Farré La Motte-Picquet", category: "local", prefiltered: false, loginRequired: false, loginNote: "North corner of red polygon", color: "bg-amber-700 text-white hover:bg-amber-800", url: "https://century21-paris.fr/agences/farre-la-motte-picquet/" },
-      { id: "citya", name: "Citya Immobilier", category: "local", prefiltered: false, loginRequired: false, loginNote: "Public syndic & sales listings", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.citya.com/nous-contacter" }
+      { id: "figaro", name: "Figaro Immobilier", category: "portal", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned (Paris 15e ≥60m² + ascenseur)", color: "bg-blue-900 text-white hover:bg-blue-950", url: "https://immobilier.lefigaro.fr/annonces/immobilier-vente-appartement-paris+15eme+75015.html?surfaceMin=60&option=ascenseur" },
+      { id: "hosman", name: "Hosman", category: "portal", prefiltered: true, loginRequired: false, loginNote: "Fixed-fee modern agency (live listings)", color: "bg-emerald-700 text-white hover:bg-emerald-800", url: "https://www.hosman.co/annonces" },
+      { id: "orpi15", name: "Orpi Paris 15e", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned + Pre-filtered Paris 15e ≥60m²", color: "bg-red-800 text-white hover:bg-red-900", url: "https://www.orpi.com/recherche/buy?realEstateTypes[]=appartement&locations[0][value]=paris-15&surface[min]=60" },
+      { id: "laforet15", name: "Laforêt Paris 15e", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned + Structured elevator filter", color: "bg-blue-700 text-white hover:bg-blue-800", url: "https://www.laforet.com/acheter/rechercher?filter[types][]=apartment&filter[cities][]=75115&filter[surface_min]=60" },
+      { id: "lagencedu15", name: "L'Agence du 15", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned independent 75015 agency", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.lagencedu15.fr/" },
+      { id: "agenceimmotec", name: "Agence Immotec", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned (/acheter catalog)", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://agence-immotec.com/acheter/" },
+      { id: "smayorkas", name: "S. Mayorkas Immobilier", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned (/a-vendre catalog)", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.s-mayorkas.com/a-vendre/1" },
+      { id: "agenceimmoparis15", name: "Agence Immobilière Paris 15", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned (/biens-a-vendre catalog)", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.agenceimmobiliereparis15.fr/biens-a-vendre-paris-15.html" },
+      { id: "immobiliereparis15", name: "Immobilière Paris 15", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned (/vente/1 catalog)", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.immobiliereparis15.fr/vente/1" },
+      { id: "city15", name: "City 15 Immobilier", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned (75015 apartments catalog)", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.city-15-immobilier.fr/vente/paris-75015/appartement/0/0" },
+      { id: "levine", name: "Lévine Immobilier", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned (/acheter catalog)", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://levine-immobilier.fr/acheter/" },
+      { id: "bonvallet", name: "Cabinet Bonvallet", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned (/fr/ventes catalog)", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://cabinet-bonvallet.com/fr/ventes" },
+      { id: "richou", name: "Conseil Richou Immobilier", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned (/Vente.html catalog)", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.conseil-richou-immobilier.fr/annonces/transaction/Vente.html" },
+      { id: "labonneagence", name: "La Bonne Agence", category: "local", prefiltered: false, loginRequired: false, loginNote: "30-min auto-scanned local 75015 agency", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://la-bonne-agence.com/" },
+      { id: "marnie", name: "Groupe Marnie Immobilier", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned (/Vente.html catalog)", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.marnieimmobilier.com/annonces/transaction/Vente.html" },
+      { id: "fredelion-convention", name: "Fredélion Paris 15 Convention", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned (/fr/immobilier/vente)", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://paris-15-convention.fredelion.com/fr/immobilier/vente" },
+      { id: "fredelion-stcharles", name: "Fredélion Paris 15 Saint-Charles", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned via Fredélion Paris sales", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.fredelion.com/fr/immobilier/vente" },
+      { id: "fredelion-sevres", name: "Fredélion Paris 15 Sèvres-Lecourbe", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned via Fredélion Paris sales", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.fredelion.com/fr/immobilier/vente" },
+      { id: "c21-charlesmichels", name: "Century 21 Charles Michels", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned (/acheter catalog)", color: "bg-amber-700 text-white hover:bg-amber-800", url: "https://century21-paris.fr/acheter/" },
+      { id: "c21-mottepicquet", name: "Century 21 Farré La Motte-Picquet", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned (/acheter catalog)", color: "bg-amber-700 text-white hover:bg-amber-800", url: "https://century21-paris.fr/acheter/" },
+      { id: "citya", name: "Citya Immobilier", category: "local", prefiltered: true, loginRequired: false, loginNote: "30-min auto-scanned (exact GPS + 75015 catalog)", color: "bg-slate-700 text-white hover:bg-slate-800", url: "https://www.citya.com/annonces/vente/appartement/paris-15e-arrondissement-75015" }
     ];
 
     // =========================================================================
@@ -661,13 +712,85 @@
 
     let customListings = JSON.parse(localStorage.getItem(STORAGE_KEY_LISTINGS) || "[]");
     let hourlyFeedListings = [];
+    let lastSourceStats = {};
     let favoriteIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_FAVS) || "[]"));
     let checkedSourceIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_CHECKED_SOURCES) || "[]"));
     let activeSource = "All";
+    let activeFeedTab = "verified"; // "verified" | "needs_verification"
     let dirFilter = "all";
     let showFavoritesOnly = false;
     let map, polygonLayer, markersLayer;
     let markerRefs = {};
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function setFeedTab(tab) {
+      activeFeedTab = tab;
+      const btnVer = document.getElementById("tab-verified");
+      const btnNeed = document.getElementById("tab-verify");
+      const hint = document.getElementById("feed-mode-hint");
+      if (btnVer && btnNeed) {
+        if (tab === "verified") {
+          btnVer.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-2xs transition cursor-pointer flex items-center gap-1.5";
+          btnNeed.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center gap-1.5";
+          if (hint) hint.textContent = "· Strictly ≥60m², ≥1er étage, Ascenseur, inside zone";
+        } else {
+          btnNeed.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white shadow-2xs transition cursor-pointer flex items-center gap-1.5";
+          btnVer.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center gap-1.5";
+          if (hint) hint.textContent = "· Paris 15e ≥60m², not disqualified, missing street/floor/elevator info";
+        }
+      }
+      activeSource = "All";
+      renderSourcePills();
+      updateFilters();
+    }
+
+    function renderSourceHealth(stats) {
+      const el = document.getElementById("source-health-container");
+      if (!el) return;
+      const entries = Object.entries(stats || {});
+      if (entries.length === 0) return;
+
+      const rows = entries.sort((a, b) => a[0].localeCompare(b[0])).map(([name, s]) => {
+        const ok = s.http === 200 || s.http === 304;
+        const badgeCls = ok
+          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+          : "bg-amber-50 text-amber-800 border-amber-200";
+        return `
+          <tr class="border-t border-slate-100">
+            <td class="py-1.5 pr-2 font-semibold text-slate-800">${escapeHtml(name)}</td>
+            <td class="py-1.5 px-2"><span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${badgeCls}">${escapeHtml(s.http ?? "-")}</span></td>
+            <td class="py-1.5 px-2 text-right">${s.candidates ?? 0}</td>
+            <td class="py-1.5 px-2 text-right font-bold text-emerald-700">${s.verified ?? 0}</td>
+            <td class="py-1.5 pl-2 text-right font-bold text-amber-700">${s.needs_verification ?? 0}</td>
+          </tr>
+        `;
+      }).join("");
+
+      el.innerHTML = `
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left text-[11px]">
+            <thead class="bg-slate-50 text-slate-500">
+              <tr>
+                <th class="py-1.5 px-2">Source</th>
+                <th class="py-1.5 px-2">HTTP</th>
+                <th class="py-1.5 px-2 text-right">Candidates</th>
+                <th class="py-1.5 px-2 text-right">Verified</th>
+                <th class="py-1.5 px-2 text-right">To Verify</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
 
     async function fetchHourlyFeed(manualTrigger = false) {
       const icon = document.getElementById("scan-icon");
@@ -680,15 +803,28 @@
           if (Array.isArray(data.listings)) {
             hourlyFeedListings = data.listings;
           }
+          if (data.source_stats && typeof data.source_stats === "object") {
+            lastSourceStats = data.source_stats;
+            renderSourceHealth(lastSourceStats);
+          }
           const syncTextEl = document.getElementById("hourly-sync-text");
           if (syncTextEl && data.last_updated) {
             syncTextEl.textContent = `30-Min Sync · ${data.last_updated}`;
           }
+          // Auto-toggle benchmarks OFF once live listings exist
+          const benchToggle = document.getElementById("toggle-benchmarks");
+          if (benchToggle && hourlyFeedListings.length === 0 && customListings.length === 0) {
+            benchToggle.checked = true;
+          }
           if (manualTrigger) {
-            showToast(`Feed synced (${hourlyFeedListings.length} auto-scanned matches).`);
+            const ver = hourlyFeedListings.filter(l => (l.status || "verified") === "verified").length;
+            const need = hourlyFeedListings.filter(l => l.status === "needs_verification").length;
+            showToast(`Feed synced (${ver} verified · ${need} to verify).`);
           }
         }
       } catch (err) {
+        const benchToggle = document.getElementById("toggle-benchmarks");
+        if (benchToggle && hourlyFeedListings.length === 0) benchToggle.checked = true;
         if (manualTrigger) {
           showToast("Polygon & ≥60m² rules verified (JSON sync activates once hosted).");
         }
@@ -702,21 +838,43 @@
     function evaluateListingRules(item) {
       const reasons = [];
       if (item.surface < 60) reasons.push(`Surface ${item.surface}m² < 60m²`);
-      if (item.floor < 1) reasons.push("Rez-de-chaussée (RDC)");
-      if (item.elevator !== true) reasons.push("Sans ascenseur");
-      if (!isPointInPolygon(item.lat, item.lng, SEARCH_POLYGON_COORDS)) reasons.push("Outside red polygon");
+      if (item.floor === 0) reasons.push("Rez-de-chaussée (RDC)");
+      if (item.elevator === false) reasons.push("Sans ascenseur");
+      if (item.locationPrecision !== "quartier" && item.locationPrecision !== "arrondissement") {
+        if (!isPointInPolygon(item.lat, item.lng, SEARCH_POLYGON_COORDS)) reasons.push("Outside red polygon");
+      }
+
+      const missing = Array.isArray(item.missingChecks) ? [...item.missingChecks] : [];
+      if (item.floor == null && !missing.includes("Étage")) missing.push("Étage");
+      if (item.elevator == null && !missing.includes("Ascenseur")) missing.push("Ascenseur");
+
+      const isHardRejected = reasons.length > 0;
+      const isNeedsVerification = !isHardRejected && (item.status === "needs_verification" || missing.length > 0);
+      const isValid = !isHardRejected && !isNeedsVerification;
+
       return {
-        isValid: reasons.length === 0,
-        reasons
+        isValid,
+        isNeedsVerification,
+        isHardRejected,
+        reasons,
+        missing
       };
     }
 
     function getCombinedListings() {
       const seen = new Set();
       const merged = [];
-      for (const item of [...hourlyFeedListings, ...customListings, ...DEFAULT_LISTINGS]) {
-        if (!seen.has(item.id)) {
+      const includeBenchmarks = document.getElementById("toggle-benchmarks")?.checked
+        ?? (hourlyFeedListings.length === 0 && customListings.length === 0);
+      const sources = includeBenchmarks
+        ? [...customListings, ...hourlyFeedListings, ...DEFAULT_LISTINGS]
+        : [...customListings, ...hourlyFeedListings];
+
+      for (const item of sources) {
+        const dedupKey = item.url ? item.url.replace(/\/$/, "").toLowerCase() : item.id;
+        if (!seen.has(item.id) && !seen.has(dedupKey)) {
           seen.add(item.id);
+          seen.add(dedupKey);
           merged.push(item);
         }
       }
@@ -727,10 +885,16 @@
       return getCombinedListings().filter(item => evaluateListingRules(item).isValid);
     }
 
+    function getAllNeedsVerificationListings() {
+      return getCombinedListings()
+        .map(item => ({ ...item, validation: evaluateListingRules(item) }))
+        .filter(item => item.validation.isNeedsVerification);
+    }
+
     function getAllRejectedListings() {
       return getCombinedListings()
         .map(item => ({ ...item, validation: evaluateListingRules(item) }))
-        .filter(item => !item.validation.isValid);
+        .filter(item => item.validation.isHardRejected);
     }
 
     // =========================================================================
@@ -905,7 +1069,7 @@
     }
 
     function renderSourcePills() {
-      const all = getAllValidListings();
+      const all = activeFeedTab === "verified" ? getAllValidListings() : getAllNeedsVerificationListings();
       const dynamicSources = [...new Set(all.map(l => l.source))];
       const sources = ["All", ...dynamicSources];
       const container = document.getElementById("source-pills");
@@ -915,13 +1079,13 @@
         const count = src === "All" ? all.length : all.filter(l => l.source === src).length;
         const isActive = activeSource === src;
         return `
-          <button onclick="selectSource('${src.replace(/'/g, "\\'")}')"
+          <button onclick="selectSource('${escapeHtml(src).replace(/'/g, "\\'")}')"
             class="px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer shrink-0 flex items-center gap-1.5 ${
               isActive
                 ? "bg-slate-900 text-white shadow-xs"
                 : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
             }">
-            <span>${src}</span>
+            <span>${escapeHtml(src)}</span>
             <span class="text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? "bg-white/20 text-white" : "bg-white text-slate-500"}">${count}</span>
           </button>
         `;
@@ -957,23 +1121,37 @@
       document.getElementById("budget-val").textContent = maxBudget >= 1600000 ? "Any Budget" : `≤ ${(maxBudget / 1000).toFixed(0)}k €`;
       document.getElementById("fav-count").textContent = favoriteIds.size;
 
+      const allVerified = getAllValidListings();
+      const allToVerify = getAllNeedsVerificationListings();
       const rejectedAll = getAllRejectedListings();
+
+      const verTabEl = document.getElementById("verified-tab-count");
+      const needTabEl = document.getElementById("verify-tab-count");
+      if (verTabEl) verTabEl.textContent = allVerified.length;
+      if (needTabEl) needTabEl.textContent = allToVerify.length;
+
       const rejBadge = document.getElementById("rejected-count");
       if (rejBadge) rejBadge.textContent = rejectedAll.length;
 
-      let filtered = getAllValidListings().filter(item => {
+      const basePool = activeFeedTab === "verified" ? allVerified : allToVerify;
+
+      let filtered = basePool.filter(item => {
         if (item.surface < minSurface) return false;
-        if (maxBudget < 1600000 && item.price > maxBudget) return false;
-        if (item.rooms < minRooms) return false;
+        if (maxBudget < 1600000 && item.price > 0 && item.price > maxBudget) return false;
+        if ((item.rooms || 3) < minRooms) return false;
         if (activeSource !== "All" && item.source !== activeSource) return false;
         if (showFavoritesOnly && !favoriteIds.has(item.id)) return false;
         return true;
       });
 
       filtered.sort((a, b) => {
-        if (sortBy === "price-asc") return a.price - b.price;
+        if (sortBy === "price-asc") return (a.price || 9e9) - (b.price || 9e9);
         if (sortBy === "surface-desc") return b.surface - a.surface;
-        if (sortBy === "sqm-price") return (a.price / a.surface) - (b.price / b.surface);
+        if (sortBy === "sqm-price") {
+          const pa = a.price > 0 ? a.price / a.surface : 9e9;
+          const pb = b.price > 0 ? b.price / b.surface : 9e9;
+          return pa - pb;
+        }
         return (b.timestamp || 0) - (a.timestamp || 0);
       });
 
@@ -988,21 +1166,50 @@
       if (!container) return;
 
       if (listings.length === 0) {
+        const emptyHint = activeFeedTab === "verified"
+          ? "Check the <strong>Needs Verification</strong> tab for Paris 15e ≥60m² apartments missing street/elevator text, or adjust your sliders."
+          : "Try adjusting your budget/surface/rooms sliders or run a fresh scan.";
         container.innerHTML = `
           <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
-            <h3 class="text-base font-bold text-slate-800">No apartments match current slider settings</h3>
-            <p class="text-xs text-slate-500 mt-1">Try adjusting your budget/surface sliders or adding a new listing.</p>
+            <h3 class="text-base font-bold text-slate-800">No apartments match current settings in this tab</h3>
+            <p class="text-xs text-slate-500 mt-1">${emptyHint}</p>
           </div>
         `;
         return;
       }
 
       container.innerHTML = listings.map(item => {
-        const pricePerSqm = Math.round(item.price / item.surface);
-        const isGoodValue = pricePerSqm <= 9800;
+        const hasPrice = item.price && item.price > 0;
+        const pricePerSqm = hasPrice && item.surface > 0 ? Math.round(item.price / item.surface) : 0;
+        const isGoodValue = pricePerSqm > 0 && pricePerSqm <= 9800;
         const isFav = favoriteIds.has(item.id);
-        const floorSuffix = item.floor === 0 ? "Rez-de-chaussée (RDC)" : (item.floor === 1 ? "1er étage" : `${item.floor}e étage`);
-        const isRejected = item.validation && !item.validation.isValid;
+        const validation = item.validation || evaluateListingRules(item);
+        const isRejected = validation.isHardRejected;
+        const isNeedsVerify = validation.isNeedsVerification;
+
+        let floorBadgeHtml = "";
+        if (item.floor === 0) {
+          floorBadgeHtml = `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 text-red-800 border border-red-200 text-xs font-semibold"><i data-lucide="x" class="w-3.5 h-3.5 text-red-600"></i>Rez-de-chaussée (RDC)</span>`;
+        } else if (typeof item.floor === "number" && item.floor >= 1) {
+          const floorSuffix = item.floor === 1 ? "1er étage" : `${item.floor}e étage`;
+          floorBadgeHtml = `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50/80 text-emerald-900 border border-emerald-200/80 text-xs font-semibold"><i data-lucide="arrow-up" class="w-3.5 h-3.5 text-emerald-600"></i>${floorSuffix}${item.totalFloors ? ` / ${item.totalFloors}` : ""}</span>`;
+        } else {
+          floorBadgeHtml = `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold"><i data-lucide="help-circle" class="w-3.5 h-3.5 text-amber-600"></i>Étage à vérifier</span>`;
+        }
+
+        let elevatorBadgeHtml = "";
+        if (item.elevator === true) {
+          elevatorBadgeHtml = `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50/80 text-emerald-900 border border-emerald-200/80 text-xs font-semibold"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600"></i>Ascenseur</span>`;
+        } else if (item.elevator === false) {
+          elevatorBadgeHtml = `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-50 text-red-800 border border-red-200 text-xs font-semibold"><i data-lucide="x" class="w-3.5 h-3.5 text-red-600"></i>Sans ascenseur</span>`;
+        } else {
+          elevatorBadgeHtml = `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold"><i data-lucide="help-circle" class="w-3.5 h-3.5 text-amber-600"></i>Ascenseur à vérifier</span>`;
+        }
+
+        let dpeBadgeHtml = "";
+        if (item.dpe && item.dpe !== "NC") {
+          dpeBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">DPE ${escapeHtml(item.dpe)}</span>`;
+        }
 
         let badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-semibold">Added by You</span>`;
         if (item.isAutoScraped) {
@@ -1011,25 +1218,40 @@
           badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[11px] font-medium">Sample Benchmark</span>`;
         }
 
+        const safeId = escapeHtml(item.id);
+        const safeSource = escapeHtml(item.source);
+        const safeTitle = escapeHtml(item.title);
+        const safeStreet = escapeHtml(item.street);
+        const safeMetro = escapeHtml(item.metro || "Paris 15e");
+        const safeNotes = escapeHtml(item.notes || "");
+        const safeUrl = escapeHtml(item.url || "#");
+
         return `
           <article
-            onmouseenter="highlightPin('${item.id}', true)"
-            onmouseleave="highlightPin('${item.id}', false)"
+            onmouseenter="highlightPin('${safeId}', true)"
+            onmouseleave="highlightPin('${safeId}', false)"
             class="rounded-2xl border p-4 sm:p-5 shadow-2xs transition-all duration-200 ${
               isRejected
                 ? "bg-red-50/40 border-red-200 opacity-85"
-                : "bg-white border-slate-200/90 hover:border-slate-300 hover:shadow-md"
+                : isNeedsVerify
+                  ? "bg-amber-50/25 border-amber-200/90 hover:border-amber-300 hover:shadow-md"
+                  : "bg-white border-slate-200/90 hover:border-slate-300 hover:shadow-md"
             }">
 
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold tracking-wide">
-                  ${item.source}
+                  ${safeSource}
                 </span>
                 ${isRejected ? `
                   <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-100 text-red-800 border border-red-300 text-xs font-bold">
                     <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
-                    Rejected: ${item.validation.reasons.join(" · ")}
+                    Rejected: ${escapeHtml(validation.reasons.join(" · "))}
+                  </span>
+                ` : isNeedsVerify ? `
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold">
+                    <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                    À vérifier : ${escapeHtml(validation.missing.join(" · "))}
                   </span>
                 ` : `
                   <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
@@ -1042,12 +1264,12 @@
 
               <div class="flex items-center gap-3">
                 <div class="text-right">
-                  <div class="text-lg sm:text-xl font-bold text-slate-900">${item.price.toLocaleString("fr-FR")} €</div>
+                  <div class="text-lg sm:text-xl font-bold text-slate-900">${hasPrice ? `${item.price.toLocaleString("fr-FR")} €` : "Prix NC"}</div>
                   <div class="text-xs font-semibold ${isGoodValue ? "text-emerald-600" : "text-slate-500"}">
-                    ${pricePerSqm.toLocaleString("fr-FR")} €/m² ${isGoodValue ? "· Below 15e avg" : ""}
+                    ${pricePerSqm > 0 ? `${pricePerSqm.toLocaleString("fr-FR")} €/m² ${isGoodValue ? "· Below 15e avg" : ""}` : "Sur demande"}
                   </div>
                 </div>
-                <button onclick="toggleFavorite('${item.id}')" title="Save to Shortlist"
+                <button onclick="toggleFavorite('${safeId}')" title="Save to Shortlist"
                   class="p-2 rounded-xl border transition cursor-pointer ${
                     isFav
                       ? "bg-amber-50 border-amber-300 text-amber-500"
@@ -1059,10 +1281,10 @@
             </div>
 
             <div class="mt-3">
-              <h3 class="text-base font-bold text-slate-900 leading-snug">${item.title}</h3>
+              <h3 class="text-base font-bold text-slate-900 leading-snug">${safeTitle}</h3>
               <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
-                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-red-600 shrink-0"></i>
-                <span><strong class="text-slate-700">${item.street}</strong>, 75015 Paris · ${item.metro || "Paris 15e"}</span>
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 ${isNeedsVerify ? "text-amber-600" : "text-red-600"} shrink-0"></i>
+                <span><strong class="text-slate-700">${safeStreet}</strong>, 75015 Paris · ${safeMetro}</span>
               </p>
             </div>
 
@@ -1073,39 +1295,40 @@
               </span>
               <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-semibold">
                 <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-slate-500"></i>
-                ${item.roomsLabel}
+                ${escapeHtml(item.roomsLabel || `${item.rooms || 3} pièces`)}
               </span>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50/80 text-emerald-900 border border-emerald-200/80 text-xs font-semibold">
-                <i data-lucide="arrow-up" class="w-3.5 h-3.5 text-emerald-600"></i>
-                ${floorSuffix}${item.totalFloors ? ` / ${item.totalFloors}` : ""}
-              </span>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50/80 text-emerald-900 border border-emerald-200/80 text-xs font-semibold">
-                <i data-lucide="check" class="w-3.5 h-3.5 text-emerald-600"></i>
-                Ascenseur
-              </span>
+              ${floorBadgeHtml}
+              ${elevatorBadgeHtml}
+              ${dpeBadgeHtml}
             </div>
 
-            ${item.notes ? `
+            ${safeNotes ? `
               <p class="mt-3 text-xs text-slate-600 bg-slate-50/90 px-3 py-2 rounded-xl border border-slate-100 leading-relaxed">
-                ${item.notes}
+                ${safeNotes}
               </p>
             ` : ""}
 
-            <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-              <span class="text-[11px] text-slate-400">Indexed ${item.addedDate}</span>
-              <div class="flex items-center gap-2">
+            <div class="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400">Indexed ${escapeHtml(item.addedDate || "")}</span>
+              <div class="flex flex-wrap items-center gap-2">
                 ${(!item.isBenchmark && !item.isAutoScraped) ? `
-                  <button onclick="deleteCustomListing('${item.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer">
+                  <button onclick="deleteCustomListing('${safeId}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer">
                     Remove
                   </button>
                 ` : ""}
-                <button onclick="focusOnMap(${item.lat}, ${item.lng}, '${item.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer flex items-center gap-1">
+                ${isNeedsVerify ? `
+                  <button onclick="promoteListing('${safeId}')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1" title="Fill missing street/floor/elevator to promote into Verified Matches">
+                    <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+                    <span>Verify & Promote</span>
+                  </button>
+                ` : ""}
+                <button onclick="focusOnMap(${item.lat}, ${item.lng}, '${safeId}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer flex items-center gap-1">
                   <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
                   <span>Locate</span>
                 </button>
-                <a href="${item.url}" target="_blank" rel="noopener noreferrer"
+                <a href="${safeUrl}" target="_blank" rel="noopener noreferrer"
                    class="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition flex items-center gap-1">
-                  <span>View on ${item.source}</span>
+                  <span>View on ${safeSource}</span>
                   <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                 </a>
               </div>
@@ -1123,21 +1346,28 @@
       markerRefs = {};
 
       listings.forEach(item => {
-        const shortPrice = `${Math.round(item.price / 1000)}k€ · ${item.surface}m²`;
+        if (typeof item.lat !== "number" || typeof item.lng !== "number") return;
+        const isVerifyPin = activeFeedTab === "needs_verification" || item.status === "needs_verification";
+        const shortPrice = item.price > 0
+          ? `${Math.round(item.price / 1000)}k€ · ${item.surface}m²`
+          : `NC · ${item.surface}m²`;
         const icon = L.divIcon({
           className: "",
-          html: `<div id="pin-${item.id}" class="price-pin">${shortPrice}</div>`,
+          html: `<div id="pin-${escapeHtml(item.id)}" class="price-pin ${isVerifyPin ? "verify-pin" : ""}">${shortPrice}</div>`,
           iconSize: [96, 26],
           iconAnchor: [48, 13]
         });
 
+        const floorTxt = typeof item.floor === "number" ? `${item.floor}e étage` : "Étage à vérifier";
+        const elevTxt = item.elevator === true ? "Ascenseur Oui" : (item.elevator === false ? "Sans ascenseur" : "Ascenseur à vérifier");
+
         const marker = L.marker([item.lat, item.lng], { icon })
           .bindPopup(`
             <div class="text-xs font-sans p-1 min-w-[180px]">
-              <div class="font-bold text-slate-900">${item.street} (${item.source})</div>
-              <div class="text-red-600 font-bold mt-0.5">${item.price.toLocaleString("fr-FR")} € · ${item.surface} m²</div>
-              <div class="text-slate-600 mt-0.5">${item.floor}e étage · Ascenseur Oui</div>
-              <a href="${item.url}" target="_blank" class="inline-block mt-2 text-indigo-600 font-semibold underline">Open Portal →</a>
+              <div class="font-bold text-slate-900">${escapeHtml(item.street)} (${escapeHtml(item.source)})</div>
+              <div class="text-red-600 font-bold mt-0.5">${item.price > 0 ? item.price.toLocaleString("fr-FR") + " €" : "Prix NC"} · ${item.surface} m²</div>
+              <div class="text-slate-600 mt-0.5">${floorTxt} · ${elevTxt}</div>
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-2 text-indigo-600 font-semibold underline">Open Portal →</a>
             </div>
           `)
           .addTo(markersLayer);
@@ -1168,6 +1398,26 @@
       showToast(favoriteIds.has(id) ? "Added to your Shortlist" : "Removed from Shortlist");
     }
 
+    function promoteListing(id) {
+      const item = getCombinedListings().find(l => l.id === id);
+      if (!item) return;
+      openImportModal();
+      document.getElementById("imp-title").value = item.title || "";
+      document.getElementById("imp-url").value = item.url || "";
+      document.getElementById("imp-price").value = item.price > 0 ? item.price : 690000;
+      document.getElementById("imp-surface").value = Math.round(item.surface || 65);
+      document.getElementById("imp-floor").value = typeof item.floor === "number" ? item.floor : 2;
+      document.getElementById("imp-elevator").value = item.elevator === false ? "false" : "true";
+      document.getElementById("imp-rooms").value = item.roomsLabel || `${item.rooms || 3} pièces`;
+      document.getElementById("imp-notes").value = item.notes || "";
+      if (item.street && !item.street.includes("Secteur") && !item.street.startsWith("Quartier")) {
+        document.getElementById("imp-custom-address").value = item.street;
+      }
+      const srcSelect = document.getElementById("imp-source");
+      const matchOpt = [...srcSelect.options].find(o => o.value.toLowerCase().includes((item.source || "").toLowerCase()));
+      if (matchOpt) srcSelect.value = matchOpt.value;
+    }
+
     function openImportModal() {
       document.getElementById("import-modal").classList.remove("hidden");
       document.getElementById("import-validation-msg").classList.add("hidden");
@@ -1180,26 +1430,81 @@
 
     function openPythonModal() {
       document.getElementById("python-modal").classList.remove("hidden");
+      if (Object.keys(lastSourceStats).length > 0) {
+        renderSourceHealth(lastSourceStats);
+      }
     }
 
     function closePythonModal() {
       document.getElementById("python-modal").classList.add("hidden");
     }
 
+    function clearGeocodedAddress() {
+      document.getElementById("imp-geocoded-lat").value = "";
+      document.getElementById("imp-geocoded-lng").value = "";
+      document.getElementById("imp-geocoded-label").value = "";
+    }
+
+    async function geocodeCustomAddress() {
+      const addr = document.getElementById("imp-custom-address").value.trim();
+      if (!addr) return;
+      const btn = document.getElementById("geocode-btn");
+      const statusEl = document.getElementById("polygon-check-status");
+      btn.textContent = "Checking...";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(addr + ", 75015 Paris")}&postcode=75015&limit=1`);
+        const data = await res.json();
+        const feat = data.features?.[0];
+        if (!feat) {
+          statusEl.className = "text-[11px] font-semibold text-red-600 mt-1 flex items-center gap-1";
+          statusEl.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i><span>Address not found in Paris 75015 — try another street name</span>`;
+          clearGeocodedAddress();
+        } else {
+          const [lng, lat] = feat.geometry.coordinates;
+          const label = feat.properties.name || addr;
+          document.getElementById("imp-geocoded-lat").value = lat;
+          document.getElementById("imp-geocoded-lng").value = lng;
+          document.getElementById("imp-geocoded-label").value = label;
+          checkPolygonStatus();
+        }
+      } catch (e) {
+        showToast("Geocoder unreachable — select a street from the list.");
+      } finally {
+        btn.textContent = "Geocode & Verify";
+        btn.disabled = false;
+        if (typeof lucide !== "undefined") lucide.createIcons();
+      }
+    }
+
     function checkPolygonStatus() {
-      const val = document.getElementById("imp-street").value;
-      const [, latStr, lngStr] = val.split("|");
-      const lat = parseFloat(latStr);
-      const lng = parseFloat(lngStr);
+      const geoLat = parseFloat(document.getElementById("imp-geocoded-lat")?.value || "");
+      const geoLng = parseFloat(document.getElementById("imp-geocoded-lng")?.value || "");
+      const geoLabel = document.getElementById("imp-geocoded-label")?.value || "";
+
+      let lat, lng, label;
+      if (!isNaN(geoLat) && !isNaN(geoLng)) {
+        lat = geoLat;
+        lng = geoLng;
+        label = geoLabel;
+      } else {
+        const val = document.getElementById("imp-street").value;
+        const [st, latStr, lngStr] = val.split("|");
+        lat = parseFloat(latStr);
+        lng = parseFloat(lngStr);
+        label = st;
+      }
+
       const statusEl = document.getElementById("polygon-check-status");
       if (!statusEl) return;
 
       if (isPointInPolygon(lat, lng, SEARCH_POLYGON_COORDS)) {
         statusEl.className = "text-[11px] font-semibold text-emerald-700 mt-1 flex items-center gap-1";
-        statusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Verified: Inside your red Paris 15e search zone</span>`;
+        statusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i><span>Verified (${escapeHtml(label)}): Inside your red Paris 15e search zone</span>`;
       } else {
         statusEl.className = "text-[11px] font-semibold text-red-600 mt-1 flex items-center gap-1";
-        statusEl.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i><span>Warning: Coordinates fall outside your target perimeter</span>`;
+        statusEl.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i><span>Warning (${escapeHtml(label)}): Coordinates fall outside your target perimeter</span>`;
       }
       if (typeof lucide !== "undefined") lucide.createIcons();
     }
@@ -1221,16 +1526,17 @@
         if (matchedSource) document.getElementById("imp-source").value = matchedSource.name;
       }
 
-      const surfMatch = raw.match(/(\d{2,3})\s*(?:m²|m2)/i);
-      if (surfMatch) document.getElementById("imp-surface").value = parseInt(surfMatch[1], 10);
+      const surfMatch = raw.match(/(\d{2,3}(?:[.,]\d+)?)\s*(?:m²|m2)/i);
+      if (surfMatch) document.getElementById("imp-surface").value = Math.round(parseFloat(surfMatch[1].replace(",", ".")));
 
-      const priceMatch = raw.match(/(\d{3}[\s.,]?\d{3})\s*€/);
+      // Supports both 6-digit (675 000 €) and 7-digit (1 250 000 €) prices
+      const priceMatch = raw.match(/(\d{1,2}[\s\u202f.,]\d{3}[\s\u202f.,]\d{3}|\d{3}[\s\u202f.,]?\d{3})\s*€/);
       if (priceMatch) {
-        const cleanPrice = parseInt(priceMatch[1].replace(/[\s.,]/g, ""), 10);
-        if (cleanPrice > 200000) document.getElementById("imp-price").value = cleanPrice;
+        const cleanPrice = parseInt(priceMatch[1].replace(/[\s\u202f.,]/g, ""), 10);
+        if (cleanPrice >= 180000) document.getElementById("imp-price").value = cleanPrice;
       }
 
-      if (/rdc|rez-de-chaussée|rez de chaussée/i.test(raw)) {
+      if (/rdc|rez-de-chaussée|rez de chaussée|souplex/i.test(raw)) {
         document.getElementById("imp-floor").value = 0;
       } else {
         const floorMatch = raw.match(/(\d{1,2})\s*(?:er|e|ème)\s*étage/i);
@@ -1245,6 +1551,7 @@
         const streetName = opt.value.split("|")[0];
         if (raw.toLowerCase().includes(streetName.toLowerCase())) {
           streetSelect.value = opt.value;
+          clearGeocodedAddress();
           checkPolygonStatus();
           break;
         }
@@ -1261,7 +1568,6 @@
     function submitNewListing() {
       const source = document.getElementById("imp-source").value;
       const url = document.getElementById("imp-url").value.trim() || ALL_SOURCES.find(p => p.name === source)?.url || "https://www.agenceblomet.fr/annonces/transaction/Vente.html";
-      const [street, latStr, lngStr] = document.getElementById("imp-street").value.split("|");
       const price = parseInt(document.getElementById("imp-price").value, 10);
       const surface = parseInt(document.getElementById("imp-surface").value, 10);
       const floor = parseInt(document.getElementById("imp-floor").value, 10);
@@ -1288,11 +1594,24 @@
         return;
       }
 
-      const lat = parseFloat(latStr) + (Math.random() - 0.5) * 0.0006;
-      const lng = parseFloat(lngStr) + (Math.random() - 0.5) * 0.0006;
+      const geoLat = parseFloat(document.getElementById("imp-geocoded-lat")?.value || "");
+      const geoLng = parseFloat(document.getElementById("imp-geocoded-lng")?.value || "");
+      const geoLabel = document.getElementById("imp-geocoded-label")?.value || "";
+
+      let street, lat, lng;
+      if (!isNaN(geoLat) && !isNaN(geoLng)) {
+        street = geoLabel || document.getElementById("imp-custom-address").value.trim();
+        lat = geoLat;
+        lng = geoLng;
+      } else {
+        const [st, latStr, lngStr] = document.getElementById("imp-street").value.split("|");
+        street = st;
+        lat = parseFloat(latStr) + (Math.random() - 0.5) * 0.0005;
+        lng = parseFloat(lngStr) + (Math.random() - 0.5) * 0.0005;
+      }
 
       if (!isPointInPolygon(lat, lng, SEARCH_POLYGON_COORDS)) {
-        errBox.textContent = `Rejected: Location falls outside your red Paris 15e polygon.`;
+        errBox.textContent = `Rejected: Location (${street}) falls outside your red Paris 15e polygon.`;
         errBox.classList.remove("hidden");
         return;
       }
@@ -1303,6 +1622,9 @@
 
       const newListing = {
         id: "custom-" + Date.now(),
+        status: "verified",
+        missingChecks: [],
+        locationPrecision: "exact",
         isBenchmark: false,
         source,
         title,
@@ -1331,9 +1653,10 @@
       document.getElementById("imp-title").value = "";
       document.getElementById("imp-url").value = "";
       document.getElementById("imp-notes").value = "";
+      document.getElementById("imp-custom-address").value = "";
+      clearGeocodedAddress();
       closeImportModal();
-      renderSourcePills();
-      updateFilters();
+      setFeedTab("verified");
       showToast(`Verified & added "${title}" to your feed!`);
     }
 
