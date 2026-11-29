@@ -150,6 +150,11 @@
           <span class="hidden md:inline">Auto-Sync Info</span>
         </button>
 
+        <button onclick="openSyncModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer" title="Exporter / Importer vos favoris, notes, annonces masquées et adresses corrigées">
+          <i data-lucide="share-2" class="w-4 h-4 text-emerald-600"></i>
+          <span class="hidden md:inline">Sync Couple</span>
+        </button>
+
         <button onclick="openImportModal()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-red-600/20 transition cursor-pointer">
           <i data-lucide="plus-circle" class="w-4 h-4"></i>
           <span>Add / Paste Listing</span>
@@ -184,6 +189,23 @@
       <button onclick="openDirectoryModal('all')" class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-900 hover:bg-emerald-950 text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 self-start md:self-center">
         <i data-lucide="globe" class="w-3.5 h-3.5"></i>
         <span>Browse <span class="total-sources-count">56</span> Public Sources</span>
+      </button>
+    </div>
+
+    <!-- Dynamic Price-Drop Alert Banner (includes hidden listings!) -->
+    <div id="price-drop-banner" class="hidden mt-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-2xl px-4 py-3 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <div class="p-2 rounded-xl bg-white/15 shrink-0 mt-0.5">
+          <i data-lucide="trending-down" class="w-4 h-4 text-white"></i>
+        </div>
+        <div class="text-xs leading-relaxed">
+          <strong class="font-bold text-sm block" id="price-drop-banner-title">Baisses de prix détectées !</strong>
+          <span id="price-drop-banner-desc" class="text-emerald-50">Des annonces suivies (y compris masquées) ont baissé de prix.</span>
+        </div>
+      </div>
+      <button onclick="setFeedTab('price_drops')" class="shrink-0 px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-900 text-xs font-bold transition cursor-pointer flex items-center gap-1.5 self-start sm:self-center shadow-xs">
+        <i data-lucide="arrow-down-right" class="w-3.5 h-3.5"></i>
+        <span>Voir les baisses</span>
       </button>
     </div>
   </div>
@@ -241,9 +263,9 @@
             <i data-lucide="building-2" class="w-3.5 h-3.5 text-emerald-600"></i>
             <span>Ascenseur: Oui</span>
           </div>
-          <button onclick="toggleFavoritesOnly()" id="fav-filter-btn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-amber-50 border border-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
-            <i data-lucide="star" class="w-3.5 h-3.5 text-amber-500"></i>
-            <span>Shortlist (<span id="fav-count">0</span>)</span>
+          <button onclick="setFeedTab('favorites')" id="fav-filter-btn" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold transition cursor-pointer">
+            <i data-lucide="star" class="w-3.5 h-3.5 text-amber-500 fill-amber-400"></i>
+            <span>Favoris &amp; Suivi (<span id="fav-count">0</span>)</span>
           </button>
         </div>
       </div>
@@ -278,36 +300,46 @@
       <!-- Left Column: Curated & Saved Listings Feed -->
       <div class="lg:col-span-7 flex flex-col gap-4">
         <div class="bg-white p-3.5 rounded-xl border border-slate-200/80 flex flex-col gap-3">
-          <!-- Feed Mode Tabs: Strict Verified vs Needs Verification -->
+          <!-- Feed Mode Tabs -->
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/70">
+            <div class="flex flex-wrap items-center p-1 gap-1 rounded-xl bg-slate-100 border border-slate-200/70">
               <button onclick="setFeedTab('verified')" id="tab-verified"
-                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-2xs transition cursor-pointer flex items-center gap-1.5">
+                class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-2xs transition cursor-pointer flex items-center gap-1.5">
                 <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
-                <span>Verified Matches (<span id="verified-tab-count">0</span>)</span>
+                <span>Vérifiées (<span id="verified-tab-count">0</span>)</span>
               </button>
               <button onclick="setFeedTab('needs_verification')" id="tab-verify"
-                class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center gap-1.5">
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center gap-1.5">
                 <i data-lucide="help-circle" class="w-3.5 h-3.5 text-amber-500"></i>
-                <span>Needs Verification (<span id="verify-tab-count">0</span>)</span>
+                <span>À vérifier (<span id="verify-tab-count">0</span>)</span>
               </button>
-            </div>
-
-            <div class="flex items-center gap-2 text-xs text-slate-500">
-              <span class="hidden sm:inline">Paris 15e Avg: <strong class="text-slate-700">9,650 €/m²</strong></span>
-              <button onclick="openDirectoryModal()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold transition cursor-pointer">
-                <i data-lucide="list-checks" class="w-3.5 h-3.5 text-emerald-600"></i>
-                <span>26-Source Checklist</span>
+              <button onclick="setFeedTab('favorites')" id="tab-favorites"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center gap-1.5">
+                <i data-lucide="star" class="w-3.5 h-3.5 text-amber-500"></i>
+                <span>Favoris &amp; Suivi (<span id="fav-tab-count">0</span>)</span>
+              </button>
+              <button onclick="setFeedTab('price_drops')" id="tab-drops"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center gap-1.5">
+                <i data-lucide="trending-down" class="w-3.5 h-3.5 text-emerald-600"></i>
+                <span>Baisses (<span id="drops-tab-count">0</span>)</span>
+              </button>
+              <button onclick="setFeedTab('hidden')" id="tab-hidden"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center gap-1.5">
+                <i data-lucide="eye-off" class="w-3.5 h-3.5 text-slate-500"></i>
+                <span>Masquées (<span id="hidden-tab-count">0</span>)</span>
               </button>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
-            <span class="font-semibold text-slate-700"><span id="visible-count">0</span> shown <span id="feed-mode-hint" class="font-normal text-slate-500">· Strictly ≥60m², ≥1er étage, Ascenseur, inside zone</span></span>
-            <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 cursor-pointer select-none">
-              <input type="checkbox" id="toggle-benchmarks" onchange="updateFilters()" class="rounded border-slate-300 text-slate-700" />
-              <span>Include sample benchmarks</span>
-            </label>
+            <span class="font-semibold text-slate-700"><span id="visible-count">0</span> affichées <span id="feed-mode-hint" class="font-normal text-slate-500">· Strictement ≥60m², ≥1er étage, Ascenseur, dans le polygone</span></span>
+            <div class="flex items-center gap-3">
+              <span class="hidden sm:inline text-[11px] text-slate-500">Moy. 15e : <strong class="text-slate-700">9 650 €/m²</strong></span>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 cursor-pointer select-none">
+                <input type="checkbox" id="toggle-benchmarks" onchange="updateFilters()" class="rounded border-slate-300 text-slate-700" />
+                <span>Exemples démo</span>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -535,6 +567,95 @@
     </div>
   </div>
 
+  <!-- MODAL 4: Corriger l'adresse exacte & Position sur la carte -->
+  <div id="address-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-slate-900">Corriger l'adresse exacte &amp; Position sur la carte</h3>
+          <p id="addr-modal-subtitle" class="text-xs text-slate-500">Géocodez la vraie rue dans le 15e ou déplacez le marqueur directement sur l'immeuble.</p>
+        </div>
+        <button onclick="closeAddressModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4">
+        <input type="hidden" id="addr-edit-id" value="" />
+        <input type="hidden" id="addr-edit-lat" value="" />
+        <input type="hidden" id="addr-edit-lng" value="" />
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Rechercher la vraie adresse (Paris 15e) :</label>
+          <div class="flex gap-2">
+            <input id="addr-search-input" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();searchAddressSuggestions();}" placeholder="Ex: 42 Rue Blomet, 15 Rue Mademoiselle, 88 Rue de la Convention..." class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/30" />
+            <button type="button" onclick="searchAddressSuggestions()" id="addr-search-btn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer shrink-0">
+              Géocoder
+            </button>
+          </div>
+          <div id="addr-suggestions" class="mt-2 space-y-1 hidden"></div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-semibold text-slate-700">Ou cliquez / déplacez le marqueur sur la carte :</span>
+            <span id="addr-polygon-badge" class="text-[11px] font-bold text-emerald-700">Dans le polygone ✓</span>
+          </div>
+          <div id="addr-mini-map" class="w-full h-[260px] rounded-xl border border-slate-200 overflow-hidden"></div>
+          <p class="text-[11px] text-slate-500 mt-1.5">
+            Libellé affiché : <input id="addr-label-input" type="text" class="ml-1 w-64 sm:w-80 rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-800" />
+          </p>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button type="button" onclick="resetAddressOverride()" id="addr-reset-btn" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70 cursor-pointer">
+          Réinitialiser l'adresse d'origine
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeAddressModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70 cursor-pointer">Annuler</button>
+          <button type="button" onclick="saveAddressOverride()" class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-sm cursor-pointer">Enregistrer la position</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: Sync & Partage Couple (Export / Import JSON) -->
+  <div id="sync-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-slate-900">Partager &amp; Synchroniser votre suivi (Couple)</h3>
+          <p class="text-xs text-slate-500">Vos favoris, notes, démarches, annonces masquées et adresses corrigées sont stockés dans votre navigateur.</p>
+        </div>
+        <button onclick="closeSyncModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 text-xs text-slate-700">
+        <div class="flex flex-wrap gap-2">
+          <button onclick="copySyncData()" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold transition cursor-pointer">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copier notre sauvegarde</span>
+          </button>
+          <button onclick="downloadSyncData()" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition cursor-pointer">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Télécharger .json</span>
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100">
+          <label class="block font-bold text-slate-800 mb-1.5">Importer / Fusionner le suivi envoyé par votre partenaire :</label>
+          <textarea id="sync-import-textarea" rows="4" placeholder="Collez ici le code JSON exporté depuis l'autre appareil..." class="w-full rounded-xl border border-slate-200 p-2.5 text-[11px] font-mono text-slate-700"></textarea>
+          <button onclick="importSyncData()" class="mt-2 w-full px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold transition cursor-pointer">
+            Fusionner &amp; Importer
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. EXACT TARGET SEARCH POLYGON & POINT-IN-POLYGON ENGINE
@@ -710,18 +831,55 @@
     const STORAGE_KEY_LISTINGS = "paris15_custom_listings_v2";
     const STORAGE_KEY_FAVS = "paris15_favorites_v2";
     const STORAGE_KEY_CHECKED_SOURCES = "paris15_checked_sources_v1";
+    const STORAGE_KEY_HIDDEN = "paris15_hidden_listings_v1";
+    const STORAGE_KEY_CRM = "paris15_fav_crm_v1";
+    const STORAGE_KEY_ADDR = "paris15_address_overrides_v1";
+    const STORAGE_KEY_SEEN_PRICES = "paris15_seen_prices_v1";
+
+    const PROSPECTION_STAGES = [
+      { id: "to_call", label: "⭐ À contacter", cls: "bg-amber-50 text-amber-900 border-amber-300" },
+      { id: "called", label: "📞 Agence appelée / Message envoyé", cls: "bg-sky-50 text-sky-900 border-sky-300" },
+      { id: "visit_planned", label: "📅 Visite planifiée", cls: "bg-indigo-50 text-indigo-900 border-indigo-300" },
+      { id: "visited", label: "🏠 Visité · En réflexion", cls: "bg-purple-50 text-purple-900 border-purple-300" },
+      { id: "shortlist_top", label: "🔥 Coup de cœur / Contre-visite", cls: "bg-rose-50 text-rose-900 border-rose-300" },
+      { id: "offer_sent", label: "📝 Offre envoyée", cls: "bg-emerald-50 text-emerald-900 border-emerald-300" },
+      { id: "dropped", label: "❌ Écarté après visite", cls: "bg-slate-100 text-slate-600 border-slate-300" }
+    ];
+
+    const CRM_TASKS = [
+      { key: "call", label: "Appeler l'agence" },
+      { key: "ag_docs", label: "Demander PV d'AG & copro" },
+      { key: "charges", label: "Vérifier charges & taxe foncière" },
+      { key: "dpe", label: "Demander DPE & diagnostics" },
+      { key: "visit_day", label: "Visiter de jour (luminosité)" },
+      { key: "visit_night", label: "Contre-visite (soir / bruit)" }
+    ];
+
+    const HIDE_REASONS = [
+      "Raison non précisée",
+      "Trop cher (surveiller baisse)",
+      "Travaux lourds",
+      "Mauvais plan / luminosité",
+      "Vis-à-vis / rue bruyante",
+      "Hors zone souhaitée",
+      "Déjà vendu / sous offre"
+    ];
 
     let customListings = JSON.parse(localStorage.getItem(STORAGE_KEY_LISTINGS) || "[]");
     let hourlyFeedListings = [];
     let lastSourceStats = {};
     let favoriteIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_FAVS) || "[]"));
     let checkedSourceIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY_CHECKED_SOURCES) || "[]"));
+    let hiddenMap = JSON.parse(localStorage.getItem(STORAGE_KEY_HIDDEN) || "{}");
+    let crmMap = JSON.parse(localStorage.getItem(STORAGE_KEY_CRM) || "{}");
+    let addressOverrides = JSON.parse(localStorage.getItem(STORAGE_KEY_ADDR) || "{}");
+    let seenPricesMap = JSON.parse(localStorage.getItem(STORAGE_KEY_SEEN_PRICES) || "{}");
     let activeSource = "All";
-    let activeFeedTab = "verified"; // "verified" | "needs_verification"
+    let activeFeedTab = "verified"; // "verified" | "needs_verification" | "favorites" | "price_drops" | "hidden"
     let dirFilter = "all";
-    let showFavoritesOnly = false;
     let map, polygonLayer, markersLayer;
     let markerRefs = {};
+    let addrMiniMap = null, addrMiniMarker = null, addrMiniPoly = null;
 
     function escapeHtml(str) {
       return String(str ?? "")
@@ -732,22 +890,146 @@
         .replace(/'/g, "&#39;");
     }
 
-    function setFeedTab(tab) {
-      activeFeedTab = tab;
-      const btnVer = document.getElementById("tab-verified");
-      const btnNeed = document.getElementById("tab-verify");
-      const hint = document.getElementById("feed-mode-hint");
-      if (btnVer && btnNeed) {
-        if (tab === "verified") {
-          btnVer.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-2xs transition cursor-pointer flex items-center gap-1.5";
-          btnNeed.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center gap-1.5";
-          if (hint) hint.textContent = "· Strictly ≥60m², ≥1er étage, Ascenseur, inside zone";
-        } else {
-          btnNeed.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-600 text-white shadow-2xs transition cursor-pointer flex items-center gap-1.5";
-          btnVer.className = "px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center gap-1.5";
-          if (hint) hint.textContent = "· Paris 15e ≥60m², not disqualified, missing street/floor/elevator info";
+    function haversineMeters(lat1, lng1, lat2, lng2) {
+      const R = 6371000;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function computeNearestMetro(lat, lng) {
+      let best = null, bestDist = Infinity;
+      for (const st of METRO_STATIONS) {
+        const d = haversineMeters(lat, lng, st.lat, st.lng);
+        if (d < bestDist) { bestDist = d; best = st; }
+      }
+      if (!best) return "Paris 15e";
+      const mins = Math.max(1, Math.round(bestDist / 78));
+      return `${best.name} · ~${mins} min`;
+    }
+
+    function isListingHidden(item) {
+      if (!item) return false;
+      const urlKey = item.url ? item.url.replace(/\/$/, "").toLowerCase() : "";
+      return Boolean(hiddenMap[item.id] || (urlKey && hiddenMap[urlKey]));
+    }
+
+    function getHiddenInfo(item) {
+      const urlKey = item.url ? item.url.replace(/\/$/, "").toLowerCase() : "";
+      return hiddenMap[item.id] || (urlKey ? hiddenMap[urlKey] : null);
+    }
+
+    function getAddressOverride(item) {
+      const urlKey = item.url ? item.url.replace(/\/$/, "").toLowerCase() : "";
+      return addressOverrides[item.id] || (urlKey ? addressOverrides[urlKey] : null);
+    }
+
+    function getCrmRecord(id) {
+      const rec = crmMap[id] || {};
+      return {
+        stage: rec.stage || "to_call",
+        visitDate: rec.visitDate || "",
+        agentName: rec.agentName || "",
+        agentPhone: rec.agentPhone || "",
+        charges: rec.charges || "",
+        taxeFonciere: rec.taxeFonciere || "",
+        travauxEst: rec.travauxEst || "",
+        notes: rec.notes || "",
+        tasks: rec.tasks || {},
+        log: Array.isArray(rec.log) ? rec.log : []
+      };
+    }
+
+    function syncBrowserPriceTracker(listings) {
+      let changed = false;
+      const today = new Date().toISOString().slice(0, 10);
+      for (const item of listings) {
+        if (!item.id || !item.price || item.price <= 0) continue;
+        const prev = seenPricesMap[item.id];
+        if (!prev) {
+          seenPricesMap[item.id] = {
+            initialPrice: item.initialPrice || item.price,
+            lastPrice: item.price,
+            priceDrop: item.priceDrop || 0,
+            priceDropPct: item.priceDropPct || 0,
+            lastDropDate: item.lastPriceDropDate || null
+          };
+          changed = true;
+        } else if (item.price < prev.lastPrice && (item.price / prev.lastPrice) >= 0.6) {
+          const base = Math.max(prev.initialPrice || prev.lastPrice, item.initialPrice || 0);
+          const drop = base - item.price;
+          seenPricesMap[item.id] = {
+            initialPrice: base,
+            lastPrice: item.price,
+            priceDrop: drop,
+            priceDropPct: Math.round((drop / base) * 1000) / 10,
+            lastDropDate: today
+          };
+          changed = true;
+        } else if (item.price !== prev.lastPrice) {
+          seenPricesMap[item.id].lastPrice = item.price;
+          changed = true;
         }
       }
+      if (changed) {
+        localStorage.setItem(STORAGE_KEY_SEEN_PRICES, JSON.stringify(seenPricesMap));
+      }
+    }
+
+    function enrichItemWithUserState(rawItem) {
+      const item = { ...rawItem };
+      const addrOv = getAddressOverride(item);
+      if (addrOv) {
+        item.street = addrOv.street;
+        item.lat = addrOv.lat;
+        item.lng = addrOv.lng;
+        item.metro = addrOv.metro || computeNearestMetro(addrOv.lat, addrOv.lng);
+        item.locationPrecision = "exact";
+        item.addressCorrected = true;
+        if (Array.isArray(item.missingChecks)) {
+          item.missingChecks = item.missingChecks.filter(m => m !== "Rue exacte");
+        }
+        if (item.status === "needs_verification" && (item.missingChecks || []).length === 0 && item.floor >= 1 && item.elevator === true && isPointInPolygon(item.lat, item.lng, SEARCH_POLYGON_COORDS)) {
+          item.status = "verified";
+        }
+      }
+
+      const tracked = seenPricesMap[item.id];
+      const serverDrop = item.priceDrop || 0;
+      const localDrop = tracked ? (tracked.priceDrop || 0) : 0;
+      if (localDrop > serverDrop) {
+        item.priceDrop = localDrop;
+        item.priceDropPct = tracked.priceDropPct;
+        item.initialPrice = tracked.initialPrice;
+        item.lastPriceDropDate = tracked.lastDropDate;
+      }
+      item.isHidden = isListingHidden(item);
+      item.hiddenInfo = getHiddenInfo(item);
+      return item;
+    }
+
+    function setFeedTab(tab) {
+      activeFeedTab = tab;
+      const tabStyles = {
+        verified: { id: "tab-verified", active: "bg-slate-900 text-white", hint: "· Strictement ≥60m², ≥1er étage, Ascenseur, dans le polygone" },
+        needs_verification: { id: "tab-verify", active: "bg-amber-600 text-white", hint: "· Paris 15e ≥60m², non disqualifiées, info rue/étage/ascenseur à confirmer" },
+        favorites: { id: "tab-favorites", active: "bg-amber-500 text-white", hint: "· Votre espace prospection couple : appels, visites, checklist & budget travaux" },
+        price_drops: { id: "tab-drops", active: "bg-emerald-600 text-white", hint: "· Toutes les baisses de prix détectées (y compris sur les annonces masquées !)" },
+        hidden: { id: "tab-hidden", active: "bg-slate-700 text-white", hint: "· Annonces masquées de la vue principale (restaurables en 1 clic, baisses de prix toujours surveillées)" }
+      };
+
+      const baseInactive = "px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer flex items-center gap-1.5";
+      Object.entries(tabStyles).forEach(([key, cfg]) => {
+        const el = document.getElementById(cfg.id);
+        if (!el) return;
+        el.className = key === tab
+          ? `px-2.5 py-1.5 rounded-lg text-xs font-bold ${cfg.active} shadow-2xs transition cursor-pointer flex items-center gap-1.5`
+          : baseInactive;
+      });
+      const hintEl = document.getElementById("feed-mode-hint");
+      if (hintEl && tabStyles[tab]) hintEl.textContent = tabStyles[tab].hint;
+
       activeSource = "All";
       renderSourcePills();
       updateFilters();
@@ -803,6 +1085,7 @@
           const data = await res.json();
           if (Array.isArray(data.listings)) {
             hourlyFeedListings = data.listings;
+            syncBrowserPriceTracker(hourlyFeedListings);
           }
           if (data.source_stats && typeof data.source_stats === "object") {
             lastSourceStats = data.source_stats;
@@ -812,7 +1095,6 @@
           if (syncTextEl && data.last_updated) {
             syncTextEl.textContent = `30-Min Sync · ${data.last_updated}`;
           }
-          // Auto-toggle benchmarks OFF once live listings exist
           const benchToggle = document.getElementById("toggle-benchmarks");
           if (benchToggle && hourlyFeedListings.length === 0 && customListings.length === 0) {
             benchToggle.checked = true;
@@ -820,14 +1102,14 @@
           if (manualTrigger) {
             const ver = hourlyFeedListings.filter(l => (l.status || "verified") === "verified").length;
             const need = hourlyFeedListings.filter(l => l.status === "needs_verification").length;
-            showToast(`Feed synced (${ver} verified · ${need} to verify).`);
+            showToast(`Flux synchronisé (${ver} vérifiées · ${need} à vérifier).`);
           }
         }
       } catch (err) {
         const benchToggle = document.getElementById("toggle-benchmarks");
         if (benchToggle && hourlyFeedListings.length === 0) benchToggle.checked = true;
         if (manualTrigger) {
-          showToast("Polygon & ≥60m² rules verified (JSON sync activates once hosted).");
+          showToast("Règles polygone & ≥60m² vérifiées (synchro JSON active en ligne).");
         }
       } finally {
         if (icon) setTimeout(() => icon.classList.remove("animate-spin"), 450);
@@ -842,7 +1124,7 @@
       if (item.floor === 0) reasons.push("Rez-de-chaussée (RDC)");
       if (item.elevator === false) reasons.push("Sans ascenseur");
       if (item.locationPrecision !== "quartier" && item.locationPrecision !== "arrondissement") {
-        if (!isPointInPolygon(item.lat, item.lng, SEARCH_POLYGON_COORDS)) reasons.push("Outside red polygon");
+        if (!isPointInPolygon(item.lat, item.lng, SEARCH_POLYGON_COORDS)) reasons.push("Hors polygone rouge");
       }
 
       const missing = Array.isArray(item.missingChecks) ? [...item.missingChecks] : [];
@@ -871,29 +1153,50 @@
         ? [...customListings, ...hourlyFeedListings, ...DEFAULT_LISTINGS]
         : [...customListings, ...hourlyFeedListings];
 
-      for (const item of sources) {
-        const dedupKey = item.url ? item.url.replace(/\/$/, "").toLowerCase() : item.id;
-        if (!seen.has(item.id) && !seen.has(dedupKey)) {
-          seen.add(item.id);
+      for (const raw of sources) {
+        const dedupKey = raw.url ? raw.url.replace(/\/$/, "").toLowerCase() : raw.id;
+        if (!seen.has(raw.id) && !seen.has(dedupKey)) {
+          seen.add(raw.id);
           seen.add(dedupKey);
-          merged.push(item);
+          merged.push(enrichItemWithUserState(raw));
         }
       }
       return merged;
     }
 
     function getAllValidListings() {
-      return getCombinedListings().filter(item => evaluateListingRules(item).isValid);
+      return getCombinedListings().filter(item => !item.isHidden && evaluateListingRules(item).isValid);
     }
 
     function getAllNeedsVerificationListings() {
       return getCombinedListings()
+        .filter(item => !item.isHidden)
         .map(item => ({ ...item, validation: evaluateListingRules(item) }))
         .filter(item => item.validation.isNeedsVerification);
     }
 
+    function getAllFavoriteListings() {
+      return getCombinedListings()
+        .filter(item => favoriteIds.has(item.id))
+        .map(item => ({ ...item, validation: evaluateListingRules(item) }));
+    }
+
+    function getAllHiddenListings() {
+      return getCombinedListings()
+        .filter(item => item.isHidden)
+        .map(item => ({ ...item, validation: evaluateListingRules(item) }));
+    }
+
+    function getAllPriceDropListings() {
+      // Includes BOTH active AND hidden ("ne plus montrer") listings!
+      return getCombinedListings()
+        .filter(item => (item.priceDrop || 0) > 0)
+        .map(item => ({ ...item, validation: evaluateListingRules(item) }));
+    }
+
     function getAllRejectedListings() {
       return getCombinedListings()
+        .filter(item => !item.isHidden)
         .map(item => ({ ...item, validation: evaluateListingRules(item) }))
         .filter(item => item.validation.isHardRejected);
     }
@@ -1123,8 +1426,17 @@
       if (typeof lucide !== "undefined") lucide.createIcons();
     }
 
+    function getPoolForActiveTab() {
+      if (activeFeedTab === "verified") return getAllValidListings();
+      if (activeFeedTab === "needs_verification") return getAllNeedsVerificationListings();
+      if (activeFeedTab === "favorites") return getAllFavoriteListings();
+      if (activeFeedTab === "price_drops") return getAllPriceDropListings();
+      if (activeFeedTab === "hidden") return getAllHiddenListings();
+      return getAllValidListings();
+    }
+
     function renderSourcePills() {
-      const all = activeFeedTab === "verified" ? getAllValidListings() : getAllNeedsVerificationListings();
+      const all = getPoolForActiveTab();
       const dynamicSources = [...new Set(all.map(l => l.source))];
       const sources = ["All", ...dynamicSources];
       const container = document.getElementById("source-pills");
@@ -1153,17 +1465,33 @@
       updateFilters();
     }
 
-    function toggleFavoritesOnly() {
-      showFavoritesOnly = !showFavoritesOnly;
-      const btn = document.getElementById("fav-filter-btn");
-      btn.className = showFavoritesOnly
-        ? "flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs font-bold transition cursor-pointer"
-        : "flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-amber-50 border border-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer";
-      updateFilters();
+    function updatePriceDropBanner(allDrops) {
+      const banner = document.getElementById("price-drop-banner");
+      const titleEl = document.getElementById("price-drop-banner-title");
+      const descEl = document.getElementById("price-drop-banner-desc");
+      if (!banner) return;
+
+      if (!allDrops || allDrops.length === 0) {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      const hiddenDrops = allDrops.filter(d => d.isHidden).length;
+      banner.classList.remove("hidden");
+      if (titleEl) {
+        titleEl.textContent = allDrops.length === 1
+          ? "1 baisse de prix détectée !"
+          : `${allDrops.length} baisses de prix détectées !`;
+      }
+      if (descEl) {
+        descEl.textContent = hiddenDrops > 0
+          ? `Inclut ${hiddenDrops} annonce${hiddenDrops > 1 ? "s" : ""} pourtant placée${hiddenDrops > 1 ? "s" : ""} dans "Ne plus montrer" — à reconsidérer !`
+          : "Cliquez pour voir les biens qui viennent de baisser de prix.";
+      }
     }
 
     // =========================================================================
-    // 7. FILTERING, SORTING & RENDERING CARDS + MAP PINS
+    // 7. FILTERING, SORTING & RENDERING CARDS + MAP PINS + COUPLE CRM
     // =========================================================================
     function updateFilters() {
       const minSurface = parseInt(document.getElementById("filter-surface").value, 10);
@@ -1174,32 +1502,40 @@
 
       document.getElementById("surface-val").textContent = `≥ ${minSurface} m²`;
       document.getElementById("budget-val").textContent = maxBudget >= 1600000 ? "Any Budget" : `≤ ${(maxBudget / 1000).toFixed(0)}k €`;
-      document.getElementById("fav-count").textContent = favoriteIds.size;
 
       const allVerified = getAllValidListings();
       const allToVerify = getAllNeedsVerificationListings();
+      const allFavs = getAllFavoriteListings();
+      const allDrops = getAllPriceDropListings();
+      const allHidden = getAllHiddenListings();
       const rejectedAll = getAllRejectedListings();
 
-      const verTabEl = document.getElementById("verified-tab-count");
-      const needTabEl = document.getElementById("verify-tab-count");
-      if (verTabEl) verTabEl.textContent = allVerified.length;
-      if (needTabEl) needTabEl.textContent = allToVerify.length;
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt("fav-count", allFavs.length);
+      setTxt("verified-tab-count", allVerified.length);
+      setTxt("verify-tab-count", allToVerify.length);
+      setTxt("fav-tab-count", allFavs.length);
+      setTxt("drops-tab-count", allDrops.length);
+      setTxt("hidden-tab-count", allHidden.length);
+      setTxt("rejected-count", rejectedAll.length);
 
-      const rejBadge = document.getElementById("rejected-count");
-      if (rejBadge) rejBadge.textContent = rejectedAll.length;
+      updatePriceDropBanner(allDrops);
 
-      const basePool = activeFeedTab === "verified" ? allVerified : allToVerify;
+      const basePool = getPoolForActiveTab();
+      const applySliders = activeFeedTab === "verified" || activeFeedTab === "needs_verification";
 
       let filtered = basePool.filter(item => {
-        if (item.surface < minSurface) return false;
-        if (maxBudget < 1600000 && item.price > 0 && item.price > maxBudget) return false;
-        if ((item.rooms || 3) < minRooms) return false;
+        if (applySliders) {
+          if (item.surface < minSurface) return false;
+          if (maxBudget < 1600000 && item.price > 0 && item.price > maxBudget) return false;
+          if ((item.rooms || 3) < minRooms) return false;
+        }
         if (activeSource !== "All" && item.source !== activeSource) return false;
-        if (showFavoritesOnly && !favoriteIds.has(item.id)) return false;
         return true;
       });
 
       filtered.sort((a, b) => {
+        if (activeFeedTab === "price_drops") return (b.priceDrop || 0) - (a.priceDrop || 0);
         if (sortBy === "price-asc") return (a.price || 9e9) - (b.price || 9e9);
         if (sortBy === "surface-desc") return b.surface - a.surface;
         if (sortBy === "sqm-price") {
@@ -1210,10 +1546,117 @@
         return (b.timestamp || 0) - (a.timestamp || 0);
       });
 
-      document.getElementById("visible-count").textContent = filtered.length;
-      const displayList = showRejected ? [...filtered, ...rejectedAll] : filtered;
+      setTxt("visible-count", filtered.length);
+      const displayList = (showRejected && applySliders) ? [...filtered, ...rejectedAll] : filtered;
       renderListings(displayList);
       renderMapMarkers(filtered);
+    }
+
+    function renderCoupleCrmPanel(item) {
+      const crm = getCrmRecord(item.id);
+      const safeId = escapeHtml(item.id);
+      const stageObj = PROSPECTION_STAGES.find(s => s.id === crm.stage) || PROSPECTION_STAGES[0];
+
+      const price = item.price || 0;
+      const notaire = price > 0 ? Math.round(price * 0.075) : 0;
+      const travaux = parseInt(crm.travauxEst, 10) || 0;
+      const totalProject = price > 0 ? (price + notaire + travaux) : 0;
+
+      const stageOptions = PROSPECTION_STAGES.map(s =>
+        `<option value="${s.id}" ${crm.stage === s.id ? "selected" : ""}>${s.label}</option>`
+      ).join("");
+
+      const tasksHtml = CRM_TASKS.map(t => {
+        const checked = !!crm.tasks[t.key];
+        return `
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer transition ${
+            checked
+              ? "bg-emerald-50 border-emerald-200 text-emerald-800 line-through"
+              : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+          }">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleCrmTask('${safeId}', '${t.key}')" class="rounded border-slate-300 text-emerald-600" />
+            <span>${t.label}</span>
+          </label>
+        `;
+      }).join("");
+
+      const logHtml = crm.log.length > 0
+        ? crm.log.slice(0, 6).map(entry => `
+            <li class="flex items-start gap-2 text-[11px] text-slate-600">
+              <span class="shrink-0 font-bold text-slate-400">${escapeHtml(entry.date)}</span>
+              <span>${escapeHtml(entry.text)}</span>
+            </li>
+          `).join("")
+        : `<li class="text-[11px] text-slate-400 italic">Aucune démarche enregistrée — notez vos appels, visites ou questions ci-dessous.</li>`;
+
+      return `
+        <div class="mt-4 p-4 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="clipboard-list" class="w-4 h-4 text-amber-600"></i>
+              <span class="text-xs font-bold text-slate-900 uppercase tracking-wide">Suivi Prospection Couple</span>
+            </div>
+            <select onchange="updateCrmField('${safeId}', 'stage', this.value)" class="rounded-lg border px-2.5 py-1 text-xs font-bold cursor-pointer ${stageObj.cls}">
+              ${stageOptions}
+            </select>
+          </div>
+
+          <!-- Checklist Démarches -->
+          <div class="flex flex-wrap gap-1.5">${tasksHtml}</div>
+
+          <!-- Contact Agence, RDV Visite & Budget Travaux -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">RDV Visite</label>
+              <input type="datetime-local" value="${escapeHtml(crm.visitDate)}" onchange="updateCrmField('${safeId}', 'visitDate', this.value)"
+                class="w-full rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-800" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Contact / Tél Agence</label>
+              <input type="text" value="${escapeHtml(crm.agentPhone)}" placeholder="Ex: M. Dupont 06..." onchange="updateCrmField('${safeId}', 'agentPhone', this.value)"
+                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Charges / mois (€)</label>
+              <input type="number" value="${escapeHtml(crm.charges)}" placeholder="Ex: 280" onchange="updateCrmField('${safeId}', 'charges', this.value)"
+                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Travaux estimés (€)</label>
+              <input type="number" step="5000" value="${escapeHtml(crm.travauxEst)}" placeholder="Ex: 40000" onchange="updateCrmField('${safeId}', 'travauxEst', this.value)"
+                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800" />
+            </div>
+          </div>
+
+          ${totalProject > 0 ? `
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white border border-amber-200/70 text-[11px]">
+              <span class="text-slate-600">Coût total estimé (Notaire ~7,5% : <strong>${notaire.toLocaleString("fr-FR")} €</strong>${travaux > 0 ? ` + Travaux : <strong>${travaux.toLocaleString("fr-FR")} €</strong>` : ""})</span>
+              <span class="font-bold text-slate-900 text-xs">${totalProject.toLocaleString("fr-FR")} € tout compris</span>
+            </div>
+          ` : ""}
+
+          <!-- Notes du couple -->
+          <div>
+            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nos notes &amp; impressions (points forts, défauts, questions à poser)</label>
+            <textarea rows="2" placeholder="Ex: Super lumineux sud-ouest, cuisine à ouvrir, vérifier ravalement voté en AG..."
+              onchange="updateCrmField('${safeId}', 'notes', this.value)"
+              class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800">${escapeHtml(crm.notes)}</textarea>
+          </div>
+
+          <!-- Journal des démarches -->
+          <div class="pt-2 border-t border-amber-200/60">
+            <div class="flex gap-2 mb-2">
+              <input id="crm-log-input-${safeId}" type="text" placeholder="Ajouter une démarche (ex: Appelé l'agence, visite jeudi 18h30)..."
+                onkeydown="if(event.key==='Enter'){event.preventDefault();addCrmLog('${safeId}');}"
+                class="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800" />
+              <button type="button" onclick="addCrmLog('${safeId}')" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer shrink-0">
+                + Ajouter
+              </button>
+            </div>
+            <ul class="space-y-1">${logHtml}</ul>
+          </div>
+        </div>
+      `;
     }
 
     function renderListings(listings) {
@@ -1221,13 +1664,17 @@
       if (!container) return;
 
       if (listings.length === 0) {
-        const emptyHint = activeFeedTab === "verified"
-          ? "Check the <strong>Needs Verification</strong> tab for Paris 15e ≥60m² apartments missing street/elevator text, or adjust your sliders."
-          : "Try adjusting your budget/surface/rooms sliders or run a fresh scan.";
+        const emptyMessages = {
+          verified: "Aucune annonce vérifiée avec ces filtres. Consultez l'onglet <strong>À vérifier</strong> ou ajustez les curseurs.",
+          needs_verification: "Aucune annonce en attente de vérification avec ces filtres.",
+          favorites: "Aucun favori pour le moment. Cliquez sur l'étoile <strong>⭐</strong> d'une annonce pour démarrer votre suivi prospection (appels, visites, notes).",
+          price_drops: "Aucune baisse de prix détectée pour l'instant. Le scraper surveille les variations de prix toutes les 30 minutes (y compris sur vos annonces masquées).",
+          hidden: "Aucune annonce masquée. Utilisez le bouton <strong>Ne plus montrer</strong> sur une annonce pour l'écarter de la vue principale."
+        };
         container.innerHTML = `
           <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
-            <h3 class="text-base font-bold text-slate-800">No apartments match current settings in this tab</h3>
-            <p class="text-xs text-slate-500 mt-1">${emptyHint}</p>
+            <h3 class="text-base font-bold text-slate-800">Aucune annonce dans cet onglet</h3>
+            <p class="text-xs text-slate-500 mt-1">${emptyMessages[activeFeedTab] || "Ajustez vos filtres."}</p>
           </div>
         `;
         return;
@@ -1241,6 +1688,9 @@
         const validation = item.validation || evaluateListingRules(item);
         const isRejected = validation.isHardRejected;
         const isNeedsVerify = validation.isNeedsVerification;
+        const hasDrop = (item.priceDrop || 0) > 0;
+        const crm = isFav ? getCrmRecord(item.id) : null;
+        const stageObj = crm ? (PROSPECTION_STAGES.find(s => s.id === crm.stage) || PROSPECTION_STAGES[0]) : null;
 
         let floorBadgeHtml = "";
         if (item.floor === 0) {
@@ -1266,13 +1716,6 @@
           dpeBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">DPE ${escapeHtml(item.dpe)}</span>`;
         }
 
-        let badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-semibold">Added by You</span>`;
-        if (item.isAutoScraped) {
-          badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold">30-Min Auto-Scan</span>`;
-        } else if (item.isBenchmark) {
-          badgeHtml = `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[11px] font-medium">Sample Benchmark</span>`;
-        }
-
         const safeId = escapeHtml(item.id);
         const safeSource = escapeHtml(item.source);
         const safeTitle = escapeHtml(item.title);
@@ -1281,6 +1724,15 @@
         const safeNotes = escapeHtml(item.notes || "");
         const safeUrl = escapeHtml(item.url || "#");
 
+        const hideReasonSelectHtml = (activeFeedTab === "hidden" && item.isHidden) ? `
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs">
+            <span class="font-semibold text-slate-600">Motif de masquage :</span>
+            <select onchange="setHideReason('${safeId}', this.value)" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700">
+              ${HIDE_REASONS.map(r => `<option value="${escapeHtml(r)}" ${(item.hiddenInfo?.reason || HIDE_REASONS[0]) === r ? "selected" : ""}>${escapeHtml(r)}</option>`).join("")}
+            </select>
+          </div>
+        ` : "";
+
         return `
           <article
             onmouseenter="highlightPin('${safeId}', true)"
@@ -1288,20 +1740,34 @@
             class="rounded-2xl border p-4 sm:p-5 shadow-2xs transition-all duration-200 ${
               isRejected
                 ? "bg-red-50/40 border-red-200 opacity-85"
-                : isNeedsVerify
-                  ? "bg-amber-50/25 border-amber-200/90 hover:border-amber-300 hover:shadow-md"
-                  : "bg-white border-slate-200/90 hover:border-slate-300 hover:shadow-md"
+                : hasDrop
+                  ? "bg-emerald-50/20 border-emerald-300 hover:shadow-md"
+                  : isNeedsVerify
+                    ? "bg-amber-50/25 border-amber-200/90 hover:border-amber-300 hover:shadow-md"
+                    : "bg-white border-slate-200/90 hover:border-slate-300 hover:shadow-md"
             }">
 
             <div class="flex flex-wrap items-start justify-between gap-3">
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold tracking-wide">
                   ${safeSource}
                 </span>
+                ${hasDrop ? `
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold shadow-2xs">
+                    <i data-lucide="trending-down" class="w-3.5 h-3.5"></i>
+                    -${item.priceDrop.toLocaleString("fr-FR")} € (${item.priceDropPct ? `-${item.priceDropPct}%` : "Baisse"})
+                  </span>
+                ` : ""}
+                ${item.isHidden ? `
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold">
+                    <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                    ${activeFeedTab === "price_drops" ? "Était masquée !" : "Masquée"}
+                  </span>
+                ` : ""}
                 ${isRejected ? `
                   <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-100 text-red-800 border border-red-300 text-xs font-bold">
                     <i data-lucide="x-circle" class="w-3.5 h-3.5"></i>
-                    Rejected: ${escapeHtml(validation.reasons.join(" · "))}
+                    Hors critères : ${escapeHtml(validation.reasons.join(" · "))}
                   </span>
                 ` : isNeedsVerify ? `
                   <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold">
@@ -1311,20 +1777,31 @@
                 ` : `
                   <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
                     <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-                    Inside Zone
+                    Dans la zone
                   </span>
                 `}
-                ${badgeHtml}
+                ${item.addressCorrected ? `
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-semibold">
+                    <i data-lucide="map-pin" class="w-3 h-3"></i>
+                    Adresse corrigée
+                  </span>
+                ` : ""}
+                ${(isFav && activeFeedTab !== "favorites" && stageObj) ? `
+                  <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold ${stageObj.cls}">${stageObj.label}</span>
+                ` : ""}
               </div>
 
-              <div class="flex items-center gap-3">
+              <div class="flex items-center gap-2.5">
                 <div class="text-right">
+                  ${(hasDrop && item.initialPrice) ? `
+                    <div class="text-[11px] text-slate-400 line-through">${item.initialPrice.toLocaleString("fr-FR")} €</div>
+                  ` : ""}
                   <div class="text-lg sm:text-xl font-bold text-slate-900">${hasPrice ? `${item.price.toLocaleString("fr-FR")} €` : "Prix NC"}</div>
                   <div class="text-xs font-semibold ${isGoodValue ? "text-emerald-600" : "text-slate-500"}">
-                    ${pricePerSqm > 0 ? `${pricePerSqm.toLocaleString("fr-FR")} €/m² ${isGoodValue ? "· Below 15e avg" : ""}` : "Sur demande"}
+                    ${pricePerSqm > 0 ? `${pricePerSqm.toLocaleString("fr-FR")} €/m² ${isGoodValue ? "· Sous moy. 15e" : ""}` : "Sur demande"}
                   </div>
                 </div>
-                <button onclick="toggleFavorite('${safeId}')" title="Save to Shortlist"
+                <button onclick="toggleFavorite('${safeId}')" title="${isFav ? "Retirer des favoris" : "Ajouter aux favoris & suivi"}"
                   class="p-2 rounded-xl border transition cursor-pointer ${
                     isFav
                       ? "bg-amber-50 border-amber-300 text-amber-500"
@@ -1337,9 +1814,13 @@
 
             <div class="mt-3">
               <h3 class="text-base font-bold text-slate-900 leading-snug">${safeTitle}</h3>
-              <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
-                <i data-lucide="map-pin" class="w-3.5 h-3.5 ${isNeedsVerify ? "text-amber-600" : "text-red-600"} shrink-0"></i>
+              <p class="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-1.5">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 ${item.addressCorrected ? "text-sky-600" : isNeedsVerify ? "text-amber-600" : "text-red-600"} shrink-0"></i>
                 <span><strong class="text-slate-700">${safeStreet}</strong>, 75015 Paris · ${safeMetro}</span>
+                <button onclick="openAddressModal('${safeId}')" class="ml-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 hover:bg-sky-50 hover:text-sky-700 text-slate-600 text-[11px] font-semibold transition cursor-pointer" title="Corriger l'adresse exacte et repositionner sur la carte">
+                  <i data-lucide="pencil" class="w-3 h-3"></i>
+                  <span>Corriger adresse</span>
+                </button>
               </p>
             </div>
 
@@ -1363,27 +1844,47 @@
               </p>
             ` : ""}
 
+            ${hideReasonSelectHtml}
+            ${activeFeedTab === "favorites" ? renderCoupleCrmPanel(item) : ""}
+
             <div class="mt-3.5 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] text-slate-400">Indexed ${escapeHtml(item.addedDate || "")}</span>
+              <span class="text-[11px] text-slate-400">Indexé ${escapeHtml(item.addedDate || "")}</span>
               <div class="flex flex-wrap items-center gap-2">
                 ${(!item.isBenchmark && !item.isAutoScraped) ? `
                   <button onclick="deleteCustomListing('${safeId}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 transition cursor-pointer">
-                    Remove
+                    Supprimer
                   </button>
                 ` : ""}
-                ${isNeedsVerify ? `
-                  <button onclick="promoteListing('${safeId}')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1" title="Fill missing street/floor/elevator to promote into Verified Matches">
+                ${item.isHidden ? `
+                  <button onclick="restoreListing('${safeId}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span>Restaurer</span>
+                  </button>
+                ` : `
+                  <button onclick="hideListing('${safeId}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition cursor-pointer flex items-center gap-1" title="Exclure de la page principale (reste consultable dans Masquées + baisses de prix surveillées)">
+                    <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                    <span>Ne plus montrer</span>
+                  </button>
+                `}
+                ${(isFav && activeFeedTab !== "favorites") ? `
+                  <button onclick="setFeedTab('favorites')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold transition cursor-pointer flex items-center gap-1">
+                    <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i>
+                    <span>Suivi</span>
+                  </button>
+                ` : ""}
+                ${(isNeedsVerify && !item.isHidden) ? `
+                  <button onclick="promoteListing('${safeId}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition cursor-pointer flex items-center gap-1" title="Compléter rue/étage/ascenseur pour valider">
                     <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
-                    <span>Verify & Promote</span>
+                    <span>Valider</span>
                   </button>
                 ` : ""}
-                <button onclick="focusOnMap(${item.lat}, ${item.lng}, '${safeId}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer flex items-center gap-1">
+                <button onclick="focusOnMap(${item.lat}, ${item.lng}, '${safeId}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer flex items-center gap-1">
                   <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
-                  <span>Locate</span>
+                  <span>Carte</span>
                 </button>
                 <a href="${safeUrl}" target="_blank" rel="noopener noreferrer"
-                   class="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition flex items-center gap-1">
-                  <span>View on ${safeSource}</span>
+                   class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition flex items-center gap-1">
+                  <span>Voir</span>
                   <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                 </a>
               </div>
@@ -1393,6 +1894,302 @@
       }).join("");
 
       if (typeof lucide !== "undefined") lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 7B. HIDE / RESTORE, COUPLE CRM, ADDRESS EDITOR & COUPLE SYNC HANDLERS
+    // =========================================================================
+    function hideListing(id) {
+      const item = getCombinedListings().find(l => l.id === id);
+      if (!item) return;
+      const entry = { hiddenAt: new Date().toISOString().slice(0, 10), reason: HIDE_REASONS[0] };
+      hiddenMap[item.id] = entry;
+      if (item.url) hiddenMap[item.url.replace(/\/$/, "").toLowerCase()] = entry;
+      localStorage.setItem(STORAGE_KEY_HIDDEN, JSON.stringify(hiddenMap));
+      renderSourcePills();
+      updateFilters();
+      showToast("Annonce masquée (consultable dans l'onglet Masquées · baisses de prix toujours suivies).");
+    }
+
+    function restoreListing(id) {
+      const item = getCombinedListings().find(l => l.id === id);
+      delete hiddenMap[id];
+      if (item?.url) delete hiddenMap[item.url.replace(/\/$/, "").toLowerCase()];
+      localStorage.setItem(STORAGE_KEY_HIDDEN, JSON.stringify(hiddenMap));
+      renderSourcePills();
+      updateFilters();
+      showToast("Annonce restaurée dans le flux principal.");
+    }
+
+    function setHideReason(id, reason) {
+      const item = getCombinedListings().find(l => l.id === id);
+      const entry = { hiddenAt: (hiddenMap[id]?.hiddenAt || new Date().toISOString().slice(0, 10)), reason };
+      hiddenMap[id] = entry;
+      if (item?.url) hiddenMap[item.url.replace(/\/$/, "").toLowerCase()] = entry;
+      localStorage.setItem(STORAGE_KEY_HIDDEN, JSON.stringify(hiddenMap));
+      showToast("Motif enregistré.");
+    }
+
+    function updateCrmField(id, field, value) {
+      const rec = getCrmRecord(id);
+      rec[field] = value;
+      crmMap[id] = rec;
+      localStorage.setItem(STORAGE_KEY_CRM, JSON.stringify(crmMap));
+      if (field === "stage" || field === "travauxEst") {
+        updateFilters();
+      }
+      showToast("Suivi couple enregistré.");
+    }
+
+    function toggleCrmTask(id, taskKey) {
+      const rec = getCrmRecord(id);
+      rec.tasks[taskKey] = !rec.tasks[taskKey];
+      crmMap[id] = rec;
+      localStorage.setItem(STORAGE_KEY_CRM, JSON.stringify(crmMap));
+      updateFilters();
+    }
+
+    function addCrmLog(id) {
+      const input = document.getElementById(`crm-log-input-${id}`);
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+      const rec = getCrmRecord(id);
+      const now = new Date();
+      const dateStr = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      rec.log.unshift({ date: dateStr, text });
+      crmMap[id] = rec;
+      localStorage.setItem(STORAGE_KEY_CRM, JSON.stringify(crmMap));
+      input.value = "";
+      updateFilters();
+      showToast("Démarche ajoutée au suivi.");
+    }
+
+    // --- Modal 4: Exact Address & Draggable Mini-Map Correction ---
+    function openAddressModal(id) {
+      const item = getCombinedListings().find(l => l.id === id);
+      if (!item) return;
+
+      document.getElementById("address-modal").classList.remove("hidden");
+      document.getElementById("addr-edit-id").value = item.id;
+      document.getElementById("addr-edit-lat").value = item.lat;
+      document.getElementById("addr-edit-lng").value = item.lng;
+      document.getElementById("addr-label-input").value = item.street || "";
+      document.getElementById("addr-search-input").value = "";
+      document.getElementById("addr-suggestions").classList.add("hidden");
+      document.getElementById("addr-suggestions").innerHTML = "";
+      document.getElementById("addr-modal-subtitle").textContent = `${item.title} (${item.source})`;
+
+      const resetBtn = document.getElementById("addr-reset-btn");
+      if (resetBtn) resetBtn.style.display = item.addressCorrected ? "inline-flex" : "none";
+
+      setTimeout(() => {
+        if (!addrMiniMap && typeof L !== "undefined") {
+          addrMiniMap = L.map("addr-mini-map", { center: [item.lat, item.lng], zoom: 16 });
+          L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+            attribution: '&copy; OpenStreetMap &copy; CARTO',
+            maxZoom: 19
+          }).addTo(addrMiniMap);
+          addrMiniPoly = L.polygon(SEARCH_POLYGON_COORDS, {
+            color: "#DC2626", weight: 2, fillColor: "#DC2626", fillOpacity: 0.08
+          }).addTo(addrMiniMap);
+          addrMiniMarker = L.marker([item.lat, item.lng], { draggable: true }).addTo(addrMiniMap);
+          addrMiniMarker.on("dragend", () => {
+            const pos = addrMiniMarker.getLatLng();
+            updateMiniMapCoords(pos.lat, pos.lng);
+          });
+          addrMiniMap.on("click", e => {
+            addrMiniMarker.setLatLng(e.latlng);
+            updateMiniMapCoords(e.latlng.lat, e.latlng.lng);
+          });
+        } else if (addrMiniMap) {
+          addrMiniMap.invalidateSize();
+          addrMiniMap.setView([item.lat, item.lng], 16);
+          addrMiniMarker.setLatLng([item.lat, item.lng]);
+        }
+        updateMiniMapCoords(item.lat, item.lng);
+      }, 60);
+
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    }
+
+    function closeAddressModal() {
+      document.getElementById("address-modal").classList.add("hidden");
+    }
+
+    function updateMiniMapCoords(lat, lng) {
+      document.getElementById("addr-edit-lat").value = lat.toFixed(6);
+      document.getElementById("addr-edit-lng").value = lng.toFixed(6);
+      const badge = document.getElementById("addr-polygon-badge");
+      if (!badge) return;
+      if (isPointInPolygon(lat, lng, SEARCH_POLYGON_COORDS)) {
+        badge.className = "text-[11px] font-bold text-emerald-700";
+        badge.textContent = "Dans votre polygone rouge ✓";
+      } else {
+        badge.className = "text-[11px] font-bold text-amber-700";
+        badge.textContent = "Attention : hors polygone rouge ⚠";
+      }
+    }
+
+    async function searchAddressSuggestions() {
+      const q = document.getElementById("addr-search-input").value.trim();
+      const box = document.getElementById("addr-suggestions");
+      const btn = document.getElementById("addr-search-btn");
+      if (!q) return;
+
+      btn.textContent = "...";
+      btn.disabled = true;
+      try {
+        const res = await fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(q + ", 75015 Paris")}&postcode=75015&limit=5`);
+        const data = await res.json();
+        const feats = data.features || [];
+        if (feats.length === 0) {
+          box.innerHTML = `<div class="p-2 rounded-lg bg-amber-50 text-amber-800 text-xs">Aucune adresse trouvée dans le 75015 — vérifiez l'orthographe ou placez le marqueur sur la carte.</div>`;
+        } else {
+          box.innerHTML = feats.map(f => {
+            const [lng, lat] = f.geometry.coordinates;
+            const name = f.properties.name || f.properties.label;
+            const inPoly = isPointInPolygon(lat, lng, SEARCH_POLYGON_COORDS);
+            return `
+              <button type="button" onclick="selectAddressSuggestion(${lat}, ${lng}, '${escapeHtml(name).replace(/'/g, "\\'")}')"
+                class="w-full text-left px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-between gap-2 text-xs cursor-pointer">
+                <span class="font-semibold text-slate-800">${escapeHtml(f.properties.label)}</span>
+                <span class="shrink-0 text-[10px] font-bold ${inPoly ? "text-emerald-700" : "text-amber-700"}">${inPoly ? "Dans zone ✓" : "Hors zone"}</span>
+              </button>
+            `;
+          }).join("");
+        }
+        box.classList.remove("hidden");
+      } catch (e) {
+        showToast("Impossible de joindre le géocodeur BAN.");
+      } finally {
+        btn.textContent = "Géocoder";
+        btn.disabled = false;
+      }
+    }
+
+    function selectAddressSuggestion(lat, lng, label) {
+      document.getElementById("addr-label-input").value = label;
+      document.getElementById("addr-suggestions").classList.add("hidden");
+      if (addrMiniMap && addrMiniMarker) {
+        addrMiniMap.setView([lat, lng], 17, { animate: true });
+        addrMiniMarker.setLatLng([lat, lng]);
+      }
+      updateMiniMapCoords(lat, lng);
+    }
+
+    function saveAddressOverride() {
+      const id = document.getElementById("addr-edit-id").value;
+      const lat = parseFloat(document.getElementById("addr-edit-lat").value);
+      const lng = parseFloat(document.getElementById("addr-edit-lng").value);
+      const street = document.getElementById("addr-label-input").value.trim() || "Paris 15e (Position corrigée)";
+      if (!id || isNaN(lat) || isNaN(lng)) return;
+
+      const item = getCombinedListings().find(l => l.id === id);
+      const ov = {
+        street,
+        lat: Math.round(lat * 1e6) / 1e6,
+        lng: Math.round(lng * 1e6) / 1e6,
+        metro: computeNearestMetro(lat, lng),
+        updatedAt: new Date().toISOString().slice(0, 10)
+      };
+      addressOverrides[id] = ov;
+      if (item?.url) addressOverrides[item.url.replace(/\/$/, "").toLowerCase()] = ov;
+      localStorage.setItem(STORAGE_KEY_ADDR, JSON.stringify(addressOverrides));
+
+      closeAddressModal();
+      renderSourcePills();
+      updateFilters();
+      focusOnMap(ov.lat, ov.lng, id);
+      showToast(`Adresse mise à jour : ${street}`);
+    }
+
+    function resetAddressOverride() {
+      const id = document.getElementById("addr-edit-id").value;
+      const item = getCombinedListings().find(l => l.id === id);
+      delete addressOverrides[id];
+      if (item?.url) delete addressOverrides[item.url.replace(/\/$/, "").toLowerCase()];
+      localStorage.setItem(STORAGE_KEY_ADDR, JSON.stringify(addressOverrides));
+      closeAddressModal();
+      renderSourcePills();
+      updateFilters();
+      showToast("Adresse d'origine restaurée.");
+    }
+
+    // --- Modal 5: Couple Sync (Export / Import JSON) ---
+    function openSyncModal() {
+      document.getElementById("sync-modal").classList.remove("hidden");
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    }
+
+    function closeSyncModal() {
+      document.getElementById("sync-modal").classList.add("hidden");
+    }
+
+    function buildSyncPayload() {
+      return JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        favorites: [...favoriteIds],
+        hidden: hiddenMap,
+        crm: crmMap,
+        addressOverrides,
+        customListings
+      }, null, 2);
+    }
+
+    async function copySyncData() {
+      try {
+        await navigator.clipboard.writeText(buildSyncPayload());
+        showToast("Sauvegarde copiée ! Envoyez-la par WhatsApp/email à votre partenaire.");
+      } catch (e) {
+        showToast("Copie impossible — utilisez Télécharger .json.");
+      }
+    }
+
+    function downloadSyncData() {
+      const blob = new Blob([buildSyncPayload()], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `paris15-suivi-couple-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("Fichier de sauvegarde téléchargé.");
+    }
+
+    function importSyncData() {
+      const raw = document.getElementById("sync-import-textarea").value.trim();
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.favorites)) {
+          data.favorites.forEach(id => favoriteIds.add(id));
+          localStorage.setItem(STORAGE_KEY_FAVS, JSON.stringify([...favoriteIds]));
+        }
+        if (data.hidden && typeof data.hidden === "object") {
+          hiddenMap = { ...hiddenMap, ...data.hidden };
+          localStorage.setItem(STORAGE_KEY_HIDDEN, JSON.stringify(hiddenMap));
+        }
+        if (data.crm && typeof data.crm === "object") {
+          crmMap = { ...crmMap, ...data.crm };
+          localStorage.setItem(STORAGE_KEY_CRM, JSON.stringify(crmMap));
+        }
+        if (data.addressOverrides && typeof data.addressOverrides === "object") {
+          addressOverrides = { ...addressOverrides, ...data.addressOverrides };
+          localStorage.setItem(STORAGE_KEY_ADDR, JSON.stringify(addressOverrides));
+        }
+        if (Array.isArray(data.customListings)) {
+          const existingIds = new Set(customListings.map(l => l.id));
+          data.customListings.forEach(l => { if (!existingIds.has(l.id)) customListings.push(l); });
+          localStorage.setItem(STORAGE_KEY_LISTINGS, JSON.stringify(customListings));
+        }
+        document.getElementById("sync-import-textarea").value = "";
+        closeSyncModal();
+        renderSourcePills();
+        updateFilters();
+        showToast("Suivi couple fusionné avec succès !");
+      } catch (e) {
+        showToast("JSON invalide — vérifiez le texte collé.");
+      }
     }
 
     function renderMapMarkers(listings) {

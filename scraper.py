@@ -563,6 +563,7 @@ def evaluate_and_build_listing(
     if snippet and snippet.lower() != clean_title.lower():
         notes_parts.append(snippet)
 
+    today_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     return {
         "id": make_listing_id(url),
         "status": status,
@@ -575,6 +576,12 @@ def evaluate_and_build_listing(
         "street": street,
         "metro": nearest_metro_label(lat, lng),
         "price": price,
+        "initialPrice": price if price > 0 else None,
+        "previousPrice": None,
+        "priceDrop": 0,
+        "priceDropPct": 0.0,
+        "lastPriceDropDate": None,
+        "priceHistory": [{"price": price, "date": today_iso}] if price > 0 else [],
         "surface": round(surface, 1),
         "rooms": rooms,
         "roomsLabel": f"{rooms} pièces",
@@ -1585,11 +1592,42 @@ def run_scan():
                 cid = make_listing_id(c_url)
                 seen_ids_by_source[source_name].add(cid)
 
-                # If already saved in listings.json, refresh lastSeen without re-fetching detail page!
+                # If already saved in listings.json, refresh lastSeen & check for PRICE DROPS!
                 if cid in existing_by_id:
-                    existing_by_id[cid]["lastSeen"] = now_ts
-                    existing_by_id[cid]["missedScans"] = 0
-                    if existing_by_id[cid].get("status") == "verified":
+                    item = existing_by_id[cid]
+                    item["lastSeen"] = now_ts
+                    item["missedScans"] = 0
+
+                    # Detect price updates directly from card overrides or card text
+                    cand_ov = cand.get("overrides") or {}
+                    fresh_price = cand_ov.get("price") or extract_price(f"{cand['title']} {cand['card_text']}")
+                    old_price = item.get("price") or 0
+                    today_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+                    # Backfill priceHistory for legacy entries
+                    if not item.get("priceHistory") and old_price > 0:
+                        item["priceHistory"] = [{"price": old_price, "date": today_iso}]
+                    if not item.get("initialPrice") and old_price > 0:
+                        item["initialPrice"] = old_price
+
+                    if fresh_price and fresh_price >= 180000 and old_price > 0 and fresh_price != old_price:
+                        # Guard against noisy card parsing (>40% sudden jump is likely a different number)
+                        ratio = fresh_price / old_price
+                        if 0.60 <= ratio <= 1.35:
+                            history = item.setdefault("priceHistory", [])
+                            if not history or history[-1].get("price") != fresh_price:
+                                history.append({"price": fresh_price, "date": today_iso})
+                            if fresh_price < old_price:
+                                base_initial = item.get("initialPrice") or old_price
+                                total_drop = max(0, base_initial - fresh_price)
+                                item["previousPrice"] = old_price
+                                item["priceDrop"] = total_drop
+                                item["priceDropPct"] = round((total_drop / base_initial) * 100.0, 1)
+                                item["lastPriceDropDate"] = today_iso
+                                print(f"  [PRICE DROP!] {source_name}: {item.get('title','')[:45]} {old_price}€ -> {fresh_price}€ (-{old_price - fresh_price}€)")
+                            item["price"] = fresh_price
+
+                    if item.get("status") == "verified":
                         stat["verified"] += 1
                     else:
                         stat["needs_verification"] += 1
@@ -1680,6 +1718,7 @@ def run_scan():
 
     verified_count = sum(1 for x in kept_listings if x.get("status") == "verified")
     verify_count = sum(1 for x in kept_listings if x.get("status") == "needs_verification")
+    price_drops_count = sum(1 for x in kept_listings if (x.get("priceDrop") or 0) > 0)
 
     output = {
         "last_updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
@@ -1688,6 +1727,7 @@ def run_scan():
         "counts": {
             "verified": verified_count,
             "needs_verification": verify_count,
+            "price_drops": price_drops_count,
             "total": len(kept_listings),
         },
         "etag_cache": etag_cache,
