@@ -586,7 +586,7 @@ def evaluate_and_build_listing(
         "rooms": rooms,
         "roomsLabel": f"{rooms} pièces",
         "floor": floor,
-        "totalFloors": max(floor + 1, 6) if isinstance(floor, int) else None,
+        "totalFloors": overrides.get("totalFloors") or (max(floor + 1, 6) if isinstance(floor, int) else None),
         "elevator": elevator,
         "dpe": dpe,
         "lat": round(lat, 6),
@@ -1177,6 +1177,168 @@ def parse_moriss(soup: BeautifulSoup, page_url: str):
     return candidates[:25]
 
 
+def parse_hosman(soup: BeautifulSoup, page_url: str):
+    """
+    Parser for Hosman (https://www.hosman.co/annonces).
+    Queries Hosman's public JSON API (/api/v1/properties) pre-filtered on >=60m²,
+    floor != 0, elevator = true, and active sales, then filters strictly on zip_code == 75015.
+    Provides exact structured overrides (GPS, street, floor, totalFloors, elevator, DPE, price)
+    so matching Paris 15e polygon listings are verified immediately with 0 detail-page fetches.
+    """
+    candidates = []
+    seen = set()
+    api_url = "https://www.hosman.co/api/v1/properties"
+    base_params = [
+        ("q[house_area_or_apartment_area_gteq]", "60"),
+        ("q[floor_not_eq]", "0"),
+        ("q[elevator_eq]", "true"),
+        ("q[sale_state_eq_any][]", "awaiting_offer"),
+        ("q[sale_state_eq_any][]", "awaiting_sale_agreement"),
+        ("per_page", "50"),
+    ]
+    headers = {
+        "Accept": "application/json",
+        "Referer": "https://www.hosman.co/annonces",
+    }
+
+    fetched = 0
+    total = None
+    for page in range(1, 11):
+        try:
+            resp = SESSION.get(
+                api_url,
+                params=base_params + [("page", str(page))],
+                headers=headers,
+                timeout=15,
+            )
+            if resp.status_code != 200:
+                break
+            payload = resp.json()
+        except Exception as e:
+            print(f"  [Hosman API warn] page {page}: {e}")
+            break
+
+        results = payload.get("results") or []
+        if total is None:
+            try:
+                total = int(payload.get("total") or 0)
+            except (TypeError, ValueError):
+                total = 0
+        if not results:
+            break
+        fetched += len(results)
+
+        for item in results:
+            if not isinstance(item, dict):
+                continue
+            if str(item.get("zip_code") or "").strip() != "75015":
+                continue
+            kind = str(item.get("kind") or "").lower()
+            if kind and kind not in ("apartment", "duplex", "triplex", "loft"):
+                continue
+
+            sale = item.get("sale") or {}
+            if sale.get("advert_label_sold"):
+                continue
+
+            try:
+                surf = float(item.get("area") or item.get("carrez_area") or 0)
+            except (TypeError, ValueError):
+                surf = 0.0
+            if surf < 60.0:
+                continue
+
+            floor_val = item.get("floor")
+            try:
+                floor_int = int(floor_val) if floor_val is not None else None
+            except (TypeError, ValueError):
+                floor_int = None
+            if floor_int == 0:
+                continue
+
+            u = str(item.get("url") or "").strip()
+            if not u and item.get("path"):
+                u = urljoin("https://www.hosman.co", str(item["path"]))
+            if not u or u in seen:
+                continue
+            seen.add(u)
+
+            overrides = {"surface": surf}
+            if floor_int is not None:
+                overrides["floor"] = floor_int
+            if item.get("total_floor") is not None:
+                try:
+                    tf = int(item["total_floor"])
+                    if tf > 0:
+                        overrides["totalFloors"] = tf
+                except (TypeError, ValueError):
+                    pass
+            if item.get("elevator") is not None:
+                overrides["elevator"] = bool(item["elevator"])
+            if item.get("room_number"):
+                try:
+                    overrides["rooms"] = int(item["room_number"])
+                except (TypeError, ValueError):
+                    pass
+            if sale.get("price"):
+                try:
+                    p = int(float(sale["price"]))
+                    if 180000 <= p <= 9000000:
+                        overrides["price"] = p
+                except (TypeError, ValueError):
+                    pass
+            dpe = str(item.get("dpe_energy_letter") or "").strip().upper()
+            if dpe in ("A", "B", "C", "D", "E", "F", "G"):
+                overrides["dpe"] = dpe
+
+            street = clean_text(str(item.get("street_name") or ""))
+            if street:
+                overrides["street"] = street
+
+            try:
+                lat = float(item["lat"]) if item.get("lat") is not None else None
+                lng = float(item["lng"]) if item.get("lng") is not None else None
+                if lat is not None and lng is not None and 48.80 <= lat <= 48.90 and 2.20 <= lng <= 2.40:
+                    overrides["lat"] = lat
+                    overrides["lng"] = lng
+            except (TypeError, ValueError):
+                pass
+
+            rooms_lbl = f"{overrides.get('rooms', '')} pièces".strip() if overrides.get("rooms") else ""
+            title = clean_text(str(item.get("advert_title") or "")) or f"Appartement {rooms_lbl} {surf:g} m² · Paris 15e"
+            quarter = clean_text(str(item.get("quarter_name") or ""))
+            extra_bits = []
+            if street:
+                extra_bits.append(street)
+            if quarter:
+                extra_bits.append(f"Quartier {quarter}")
+            if floor_int is not None:
+                tf_txt = f"/{overrides['totalFloors']}" if overrides.get("totalFloors") else ""
+                extra_bits.append(f"{floor_int}e étage{tf_txt}")
+            if overrides.get("elevator"):
+                extra_bits.append("ascenseur")
+            if dpe:
+                extra_bits.append(f"DPE {dpe}")
+            if item.get("exposure"):
+                extra_bits.append(f"Expo {item['exposure']}")
+            if item.get("quarterly_charges"):
+                extra_bits.append(f"Charges {item['quarterly_charges']} €/trim")
+            extra_bits.append("Paris 15e 75015")
+
+            candidates.append({
+                "url": u,
+                "title": title[:115],
+                "card_text": " · ".join(extra_bits),
+                "overrides": overrides,
+            })
+
+        if total and fetched >= total:
+            break
+        time.sleep(0.35)
+
+    return candidates
+
+
 def parse_immobiliereparis15(soup: BeautifulSoup, page_url: str):
     candidates = []
     seen = set()
@@ -1562,6 +1724,7 @@ PARSER_MAP = {
     "pap": parse_pap,
     "paruvendu": parse_paruvendu,
     "moriss": parse_moriss,
+    "hosman": parse_hosman,
     "laforet": parse_laforet,
     "citya": parse_citya,
     "agenceimmoparis15": parse_agenceimmoparis15,
@@ -1599,6 +1762,7 @@ FALLBACK_SOURCES = [
     {"name": "Groupe Marnie Immobilier", "url": "https://www.marnieimmobilier.com/annonces/transaction/Vente.html", "parser": "poliris_camus", "priority": "core"},
     {"name": "Conseil Richou Immobilier", "url": "https://www.conseil-richou-immobilier.fr/annonces/transaction/Vente.html", "parser": "poliris_camus", "priority": "core"},
     {"name": "Breteuil Homes", "url": "https://breteuilhomes.com/achat/paris?surface=60&subAreas=15eme", "parser": "breteuil", "priority": "core"},
+    {"name": "Hosman", "url": "https://www.hosman.co/annonces", "parser": "hosman", "priority": "core"},
 ]
 
 MAX_DISCOVERED_SOURCES_PER_RUN = 25
@@ -1880,7 +2044,9 @@ def run_scan():
         }
         try:
             time.sleep(random.uniform(1.0, 2.6))
-            resp = fetch_html(page_url, etag_cache=etag_cache)
+            # Dynamic API-backed SPAs (like Hosman) must bypass HTML ETag caching so fresh API listings are always fetched
+            use_etag = None if parser_fn is parse_hosman else etag_cache
+            resp = fetch_html(page_url, etag_cache=use_etag)
             stat["http"] = resp.status_code
 
             if resp.status_code == 304:

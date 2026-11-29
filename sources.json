@@ -2,10 +2,10 @@
   "last_discovered": "2026-11-29 20:33 UTC",
   "scope": "France entière (100% public, sans authentification — seul l'appartement est filtré sur Paris 15e)",
   "counts": {
-    "total": 33,
-    "core": 30,
+    "total": 36,
+    "core": 33,
     "discovered": 3,
-    "new_this_run": 2
+    "new_this_run": 1
   },
   "sources": [
     {
@@ -117,6 +117,16 @@
       "priority": "core",
       "parser": "auto",
       "note": "Réseau national experts immobiliers — 75015 ≥60m²"
+    },
+    {
+      "id": "hosman",
+      "name": "Hosman",
+      "url": "https://www.hosman.co/annonces",
+      "category": "network",
+      "scope": "national",
+      "priority": "core",
+      "parser": "hosman",
+      "note": "Néo-agence à frais fixes — API JSON structurée (GPS, rue, étage, ascenseur, DPE)"
     },
     {
       "id": "barnes-15",

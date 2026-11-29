@@ -182,6 +182,16 @@ CURATED_SOURCES = [
         "parser": "auto",
         "note": "Réseau national experts immobiliers — 75015 ≥60m²",
     },
+    {
+        "id": "hosman",
+        "name": "Hosman",
+        "url": "https://www.hosman.co/annonces",
+        "category": "network",
+        "scope": "national",
+        "priority": "core",
+        "parser": "hosman",
+        "note": "Néo-agence à frais fixes — API JSON structurée (GPS, rue, étage, ascenseur, DPE)",
+    },
 
     # --- Prestige & Réseaux Parisiens (URLs vérifiées HTTP 200) ---
     {
