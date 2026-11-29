@@ -1589,6 +1589,167 @@ def load_targets_for_run(prev_stats: dict):
 
 
 # ==============================================================================
+# 6B. CROSS-AGENCY DEDUPLICATION & SMART MERGE ENGINE
+# ==============================================================================
+def _norm_street_key(st: str) -> str:
+    s = (st or "").lower().strip()
+    if any(k in s for k in ("secteur", "quartier", "zone cible", "paris 15")):
+        return ""
+    return re.sub(r"[^a-z0-9]+", "", s)
+
+
+def are_same_apartment(a: dict, b: dict) -> bool:
+    """
+    Determines whether two listings from the same or different agencies represent
+    the same physical apartment in Paris 15e (cross-agency deduplication).
+    """
+    sa, sb = float(a.get("surface") or 0), float(b.get("surface") or 0)
+    if sa < 60 or sb < 60 or abs(sa - sb) > 1.5:
+        return False
+
+    # Floor compatibility: never merge two listings with different explicit floors
+    fa, fb = a.get("floor"), b.get("floor")
+    if isinstance(fa, int) and isinstance(fb, int) and fa != fb:
+        return False
+
+    # Rooms compatibility
+    ra, rb = int(a.get("rooms") or 3), int(b.get("rooms") or 3)
+    if ra != rb:
+        pa_tmp, pb_tmp = int(a.get("price") or 0), int(b.get("price") or 0)
+        if not (abs(sa - sb) <= 0.6 and pa_tmp > 0 and pb_tmp > 0 and abs(pa_tmp - pb_tmp) / max(pa_tmp, pb_tmp) <= 0.03):
+            return False
+
+    pa, pb = int(a.get("price") or 0), int(b.get("price") or 0)
+    price_diff_pct = (abs(pa - pb) / max(pa, pb)) if (pa > 0 and pb > 0) else None
+
+    # If both prices are known and differ by more than 7%, likely distinct properties
+    if price_diff_pct is not None and price_diff_pct > 0.07:
+        return False
+
+    ska, skb = _norm_street_key(a.get("street", "")), _norm_street_key(b.get("street", ""))
+    same_street = bool(ska and skb and ska == skb)
+
+    exact_a = a.get("locationPrecision") == "exact" and a.get("lat") and a.get("lng")
+    exact_b = b.get("locationPrecision") == "exact" and b.get("lat") and b.get("lng")
+    if exact_a and exact_b:
+        dist = haversine_m(a["lat"], a["lng"], b["lat"], b["lng"])
+        if dist > 260 and not same_street:
+            return False
+        return True
+
+    if same_street:
+        return True
+
+    # Without exact street, require very tight surface (±0.8m²) + tight price (±3.5%)
+    if price_diff_pct is not None and abs(sa - sb) <= 0.8 and price_diff_pct <= 0.035:
+        return True
+
+    return False
+
+
+def deduplicate_listings(listings: list) -> list:
+    """
+    Groups cross-agency duplicates into a single enriched listing, keeping the best
+    metadata (exact street, floor, elevator, DPE, lowest price) and listing all
+    other agencies/prices under `alsoOn`.
+    """
+    clusters = []
+    for item in listings:
+        placed = False
+        for cluster in clusters:
+            if any(are_same_apartment(item, existing) for existing in cluster):
+                cluster.append(item)
+                placed = True
+                break
+        if not placed:
+            clusters.append([item])
+
+    merged_out = []
+    for cluster in clusters:
+        if len(cluster) == 1:
+            single = dict(cluster[0])
+            single.setdefault("alsoOn", [])
+            single.setdefault("mergedIds", [single["id"]])
+            merged_out.append(single)
+            continue
+
+        def _rank(x):
+            return (
+                0 if x.get("status") == "verified" else 1,
+                0 if x.get("locationPrecision") == "exact" else 1,
+                x.get("price") if (x.get("price") or 0) > 0 else 99999999,
+                x.get("timestamp") or 0,
+            )
+
+        cluster.sort(key=_rank)
+        primary = dict(cluster[0])
+
+        for other in cluster[1:]:
+            if primary.get("locationPrecision") != "exact" and other.get("locationPrecision") == "exact":
+                primary["street"] = other["street"]
+                primary["lat"] = other["lat"]
+                primary["lng"] = other["lng"]
+                primary["metro"] = other.get("metro") or primary.get("metro")
+                primary["locationPrecision"] = "exact"
+            if primary.get("floor") is None and isinstance(other.get("floor"), int):
+                primary["floor"] = other["floor"]
+                primary["totalFloors"] = other.get("totalFloors") or primary.get("totalFloors")
+            if primary.get("elevator") is None and other.get("elevator") is True:
+                primary["elevator"] = True
+            if (not primary.get("dpe") or primary.get("dpe") == "NC") and other.get("dpe") and other.get("dpe") != "NC":
+                primary["dpe"] = other["dpe"]
+            if (other.get("priceDrop") or 0) > (primary.get("priceDrop") or 0):
+                primary["priceDrop"] = other["priceDrop"]
+                primary["priceDropPct"] = other.get("priceDropPct", 0.0)
+                primary["initialPrice"] = other.get("initialPrice")
+                primary["lastPriceDropDate"] = other.get("lastPriceDropDate")
+
+        missing = []
+        if primary.get("locationPrecision") != "exact":
+            missing.append("Rue exacte")
+        if primary.get("floor") is None:
+            missing.append("Étage")
+        if primary.get("elevator") is not True:
+            missing.append("Ascenseur")
+        primary["missingChecks"] = missing
+        primary["status"] = "verified" if len(missing) == 0 else "needs_verification"
+
+        offers_by_url = {}
+        merged_ids = set()
+        for member in cluster:
+            merged_ids.add(member["id"])
+            for mid in member.get("mergedIds") or []:
+                merged_ids.add(mid)
+            u = member.get("url") or ""
+            if u:
+                offers_by_url[u] = {
+                    "source": member.get("source") or "Agence",
+                    "url": u,
+                    "price": member.get("price") or 0,
+                    "id": member["id"],
+                }
+            for ao in member.get("alsoOn") or []:
+                if ao.get("url") and ao["url"] not in offers_by_url:
+                    offers_by_url[ao["url"]] = ao
+
+        pos_offers = [o for o in offers_by_url.values() if (o.get("price") or 0) > 0]
+        if pos_offers:
+            cheapest = min(pos_offers, key=lambda o: o["price"])
+            if cheapest["price"] < (primary.get("price") or 99999999):
+                primary["price"] = cheapest["price"]
+                primary["source"] = cheapest["source"]
+                primary["url"] = cheapest["url"]
+
+        other_offers = [o for u, o in offers_by_url.items() if u != primary.get("url")]
+        other_offers.sort(key=lambda o: o.get("price") or 99999999)
+        primary["alsoOn"] = other_offers
+        primary["mergedIds"] = sorted(merged_ids)
+        merged_out.append(primary)
+
+    return merged_out
+
+
+# ==============================================================================
 # 7. MAIN SCANNER ORCHESTRATOR
 # ==============================================================================
 def run_scan():
@@ -1843,6 +2004,12 @@ def run_scan():
         if "status" not in item:
             item["status"] = "verified"
         kept_listings.append(item)
+
+    # Deduplicate same apartment across multiple agencies/portals & enrich merged records
+    before_dedup = len(kept_listings)
+    kept_listings = deduplicate_listings(kept_listings)
+    if len(kept_listings) < before_dedup:
+        print(f"Deduplication merged {before_dedup - len(kept_listings)} cross-agency duplicate(s).")
 
     kept_listings.sort(
         key=lambda x: (0 if x.get("status") == "verified" else 1, -(x.get("timestamp") or 0))
