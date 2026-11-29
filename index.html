@@ -1153,18 +1153,35 @@
       `;
     }
 
-    async function fetchHourlyFeed(manualTrigger = false) {
+    let lastFeedUpdatedStr = "";
+
+    async function fetchJsonFresh(filename, preferRaw = false) {
+      const ts = Date.now();
+      const rawUrl = `https://raw.githubusercontent.com/${GH_REPO}/main/${filename}?t=${ts}`;
+      const localUrl = `./${filename}?t=${ts}`;
+      const urls = preferRaw ? [rawUrl, localUrl] : [localUrl, rawUrl];
+      for (const u of urls) {
+        try {
+          const res = await fetch(u, { cache: "no-store" });
+          if (res.ok) return await res.json();
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    async function fetchHourlyFeed(manualTrigger = false, preferRaw = false) {
       const scanBtn = document.getElementById("scan-btn");
       const iconSvg = scanBtn ? scanBtn.querySelector("svg, #scan-icon") : null;
       if (iconSvg && manualTrigger) iconSvg.classList.add("animate-spin");
 
       try {
         if (manualTrigger) {
-          await fetchSourcesDirectory();
+          await fetchSourcesDirectory(preferRaw || manualTrigger);
         }
-        const res = await fetch(`./listings.json?t=${Date.now()}`, { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
+        // When user clicks Actualiser or right after a triggered scan, prefer raw.githubusercontent.com
+        // so we don't wait 60s for GitHub Pages static rebuild & CDN cache!
+        const data = await fetchJsonFresh("listings.json", preferRaw || manualTrigger);
+        if (data) {
           if (Array.isArray(data.listings)) {
             hourlyFeedListings = data.listings;
             syncBrowserPriceTracker(hourlyFeedListings);
@@ -1173,9 +1190,10 @@
             lastSourceStats = data.source_stats;
             renderSourceHealth(lastSourceStats);
           }
-          const syncTextEl = document.getElementById("hourly-sync-text");
-          if (syncTextEl && data.last_updated) {
-            syncTextEl.textContent = `30-Min Sync · ${data.last_updated}`;
+          if (data.last_updated) {
+            lastFeedUpdatedStr = data.last_updated;
+            const syncTextEl = document.getElementById("hourly-sync-text");
+            if (syncTextEl) syncTextEl.textContent = `30-Min Sync · ${data.last_updated}`;
           }
           const benchToggle = document.getElementById("toggle-benchmarks");
           if (benchToggle && hourlyFeedListings.length === 0 && customListings.length === 0) {
@@ -1254,6 +1272,21 @@
       box.classList.remove("hidden");
       statusTxt.textContent = "Envoi du déclenchement à GitHub Actions…";
 
+      // Capture the previous latest run ID BEFORE dispatching so we never confuse
+      // an old completed run with the brand-new run we are triggering!
+      let prevRunId = null;
+      const prevUpdated = lastFeedUpdatedStr;
+      try {
+        const preRes = await fetch(
+          `https://api.github.com/repos/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/runs?per_page=1`,
+          { headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" } }
+        );
+        if (preRes.ok) {
+          const preData = await preRes.json();
+          prevRunId = preData.workflow_runs?.[0]?.id || null;
+        }
+      } catch (e) {}
+
       try {
         const dispatchRes = await fetch(
           `https://api.github.com/repos/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/dispatches`,
@@ -1272,9 +1305,9 @@
         );
 
         if (dispatchRes.status === 204) {
-          statusTxt.textContent = "Scan lancé ! En attente du démarrage sur GitHub Actions…";
+          statusTxt.textContent = "Scan déclenché ! Attente du démarrage du nouveau job GitHub…";
           showToast("Scraper lancé sur GitHub Actions !");
-          startPollingWorkflowRun(token);
+          startPollingWorkflowRun(token, prevRunId, prevUpdated);
         } else {
           const errData = await dispatchRes.json().catch(() => ({}));
           statusTxt.textContent = `Erreur GitHub (${dispatchRes.status}) : ${errData.message || "vérifiez la permission Actions: Read & Write"}`;
@@ -1286,7 +1319,7 @@
       }
     }
 
-    function startPollingWorkflowRun(token) {
+    function startPollingWorkflowRun(token, prevRunId, prevUpdated) {
       clearInterval(_scanPollTimer);
       let attempts = 0;
       const statusTxt = document.getElementById("live-scan-status-text");
@@ -1295,7 +1328,7 @@
 
       _scanPollTimer = setInterval(async () => {
         attempts++;
-        if (attempts > 45) {
+        if (attempts > 60) {
           clearInterval(_scanPollTimer);
           btn.disabled = false;
           statusTxt.textContent = "Le scan prend plus de temps que prévu — vérifiez les logs GitHub.";
@@ -1303,34 +1336,48 @@
         }
         try {
           const res = await fetch(
-            `https://api.github.com/repos/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/runs?per_page=1`,
-            { headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" } }
+            `https://api.github.com/repos/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/runs?per_page=1&t=${Date.now()}`,
+            { headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" }, cache: "no-store" }
           );
           if (!res.ok) return;
           const data = await res.json();
           const run = data.workflow_runs?.[0];
           if (!run) return;
+
+          // Ignore the previous completed run until GitHub creates the new run!
+          if (prevRunId && run.id === prevRunId) {
+            statusTxt.textContent = `Création du nouveau job GitHub Actions… (${attempts * 6}s)`;
+            return;
+          }
+
           if (runLink && run.html_url) runLink.href = run.html_url;
 
-          if (run.status === "queued") {
-            statusTxt.textContent = "En file d'attente sur GitHub Actions…";
+          if (run.status === "queued" || run.status === "waiting") {
+            statusTxt.textContent = "Nouveau scan en file d'attente sur GitHub Actions…";
           } else if (run.status === "in_progress") {
-            statusTxt.textContent = "Scan des agences en cours sur GitHub Actions (~1–2 min)…";
+            statusTxt.textContent = `Scan des 30+ sites en cours sur GitHub Actions… (${attempts * 6}s)`;
           } else if (run.status === "completed") {
             clearInterval(_scanPollTimer);
-            btn.disabled = false;
             if (run.conclusion === "success") {
-              statusTxt.textContent = "Scan terminé ! Actualisation de GitHub Pages dans 15s…";
-              setTimeout(() => {
-                fetchHourlyFeed(true);
-                statusTxt.textContent = "Terminé ! Les nouvelles annonces sont chargées.";
-              }, 15000);
+              statusTxt.textContent = "Scan terminé ! Chargement immédiat des nouvelles annonces…";
+              let syncTries = 0;
+              const waitFresh = setInterval(async () => {
+                syncTries++;
+                await fetchHourlyFeed(false, true);
+                if (lastFeedUpdatedStr !== prevUpdated || syncTries >= 12) {
+                  clearInterval(waitFresh);
+                  btn.disabled = false;
+                  statusTxt.textContent = `Site mis à jour ! (${lastFeedUpdatedStr || "dernières données chargées"})`;
+                  showToast(`Scan terminé · Site mis à jour (${lastFeedUpdatedStr}) !`);
+                }
+              }, 4000);
             } else {
-              statusTxt.textContent = `Scan terminé avec statut : ${run.conclusion}.`;
+              btn.disabled = false;
+              statusTxt.textContent = `Scan terminé avec statut : ${run.conclusion} (cliquez sur Voir logs).`;
             }
           }
         } catch (e) {}
-      }, 8000);
+      }, 6000);
     }
 
     function evaluateListingRules(item) {
@@ -1577,11 +1624,10 @@
 
     let dynamicDirectorySources = [...ALL_SOURCES];
 
-    async function fetchSourcesDirectory() {
+    async function fetchSourcesDirectory(preferRaw = false) {
       try {
-        const res = await fetch(`./sources.json?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) return;
-        const data = await res.json();
+        const data = await fetchJsonFresh("sources.json", preferRaw);
+        if (!data) return;
         if (Array.isArray(data.sources) && data.sources.length > 0) {
           dynamicDirectorySources = data.sources.map(s => ({
             id: s.id || s.name,
