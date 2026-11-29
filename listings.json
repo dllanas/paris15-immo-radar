@@ -1,15 +1,17 @@
 {
-  "last_updated": "2026-11-29 11:35 UTC",
+  "last_updated": "2026-11-29 13:55 UTC",
   "scan_interval": "Every 30 minutes",
+  "sources_registered": 58,
   "counts": {
-    "verified": 1,
-    "needs_verification": 19,
-    "total": 20
+    "verified": 3,
+    "needs_verification": 16,
+    "total": 19
   },
   "etag_cache": {
     "https://agence-immotec.com/acheter/": "\"1125-1795724344;gz\"",
-    "https://breteuilhomes.com/achat/paris?surface=60&subAreas=15eme": "\"yacwnrknay66xl\"",
-    "https://century21-paris.fr/acheter/": "\"6216-6b0c09b0-0;gz\""
+    "https://breteuilhomes.com/achat/paris?surface=60&subAreas=15eme": "\"39wk6px9fm66wi\"",
+    "https://century21-paris.fr/acheter/": "\"c0ac3998868c17670d602bd5354dd5e9\"",
+    "https://www.vaneau.fr/fr/vente-immobiliere": "W/\"1795534229\""
   },
   "inspected_urls": {
     "https://www.s-mayorkas.com/293-maison.html": 1795951950,
@@ -52,26 +54,44 @@
     "https://century21-paris.fr/biens/appartement-familial-4-pieces-92-m%c2%b2-3-chambres-immeuble-bbc-paris-15e/": 1795951950,
     "https://century21-paris.fr/biens/appartement-familial-4-pieces-96-m%c2%b2-3-chambres-cave-et-parking-paris-15e-charles-michels/": 1795951950,
     "https://www.citya.com/annonces/vente/appartement/paris-15e-arrondissement-75015/TAPP965737": 1795951950,
-    "https://www.laforet.com/agence-immobiliere/paris15convention/acheter/paris-15/appartement-4-pieces-53044962": 1795951950
+    "https://www.laforet.com/agence-immobiliere/paris15convention/acheter/paris-15/appartement-4-pieces-53044962": 1795951950,
+    "https://www.laforet.com/agence-immobiliere/paris15saintcharles/acheter/paris-15/appartement-5-pieces-53042584": 1795960327,
+    "https://www.laforet.com/agence-immobiliere/paris15saintcharles/acheter/paris-15/appartement-4-pieces-53020460": 1795960327,
+    "https://cabinet-bonvallet.com/fr/propriete/vente+appartement+paris-15eme+paris-15e-4-pieces-en-parfait-etat-et-lumineux+87231236": 1795960327,
+    "https://cabinet-bonvallet.com/fr/propriete/vente+appartement+paris-15eme+paris-15e-3-pieces-balcon-residence-de-standing-avec-gardien+87225411": 1795960327,
+    "https://www.immobiliereparis15.fr/vente/1-paris/15-paris-15eme-arrondissement/appartement/t5/2220-montparnasse-appartement-familial-5-pieces-avec-balcon-etage-eleve-cave-et-parking/": 1795960327,
+    "https://www.immobiliereparis15.fr/vente/1-paris/15-paris-15eme-arrondissement/appartement/t2/2223-xveme-nord-proche-cambronne-2-pieces-en-etage-eleve-habitable-de-suite/": 1795960327,
+    "https://www.immobiliereparis15.fr/vente/1-paris/15-paris-15eme-arrondissement/appartement/t2/2191-proche-cambronne-2-pieces-lumineux/": 1795960327,
+    "https://www.city-15-immobilier.fr/vente-appartement-5-pieces-paris-75015-960.html": 1795960327,
+    "https://www.orpi.com/annonce-vente-appartement-t4-paris-15-75015-1834631d-258f-4f49-91f9-b5eddd151cb6/": 1795960327,
+    "https://www.orpi.com/annonce-vente-appartement-t4-paris-15-75015-96310c0d-732b-4894-b676-64f3ec27387f/": 1795960327,
+    "https://www.orpi.com/annonce-vente-appartement-t3-paris-15-75015-45ffe7db-c096-4a67-b960-0c6dbba6cc93/": 1795960327,
+    "https://www.orpi.com/annonce-vente-appartement-t3-paris-15-75015-a7de307d-4832-4c88-bf47-a114673818da/": 1795960327,
+    "https://www.orpi.com/annonce-vente-appartement-t4-paris-15-75015-c07bf804-a5f0-45eb-9feb-0ad6e6ac2507/": 1795960327,
+    "https://www.orpi.com/annonce-vente-appartement-t5-paris-15-75015-ff6ad51d-3a8d-4fde-9d0b-4e75a612cc0f/": 1795960327
   },
   "source_stats": {
     "Fredélion Paris 15 Convention": {
       "url": "https://paris-15-convention.fredelion.com/fr/immobilier/vente",
+      "priority": "core",
       "http": 200,
       "candidates": 0,
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:32 UTC"
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
     },
     "Agence Blomet": {
       "url": "https://www.agenceblomet.fr/annonces/transaction/Vente.html",
+      "priority": "core",
       "http": 200,
-      "candidates": 2,
+      "candidates": 0,
       "verified": 0,
-      "needs_verification": 2,
-      "detail_fetches": 2,
-      "checked_at": "11:32 UTC"
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:53 UTC",
+      "checked_ts": 1795960327
     },
     "PAP": {
       "url": "https://www.pap.fr/annonce/vente-appartements-paris-15e-g37782-a-partir-de-60-m2",
@@ -84,165 +104,619 @@
     },
     "S. Mayorkas Immobilier": {
       "url": "https://www.s-mayorkas.com/a-vendre/1",
+      "priority": "core",
       "http": 200,
-      "candidates": 3,
+      "candidates": 2,
       "verified": 0,
       "needs_verification": 1,
-      "detail_fetches": 3,
-      "checked_at": "11:32 UTC"
+      "detail_fetches": 0,
+      "checked_at": "13:55 UTC",
+      "checked_ts": 1795960327
     },
     "Agence Immotec": {
       "url": "https://agence-immotec.com/acheter/",
-      "http": 200,
-      "candidates": 2,
+      "priority": "core",
+      "http": 304,
+      "candidates": 0,
       "verified": 0,
       "needs_verification": 0,
-      "detail_fetches": 2,
-      "checked_at": "11:33 UTC"
+      "detail_fetches": 0,
+      "checked_at": "13:55 UTC",
+      "checked_ts": 1795960327
     },
     "Lévine Immobilier": {
       "url": "https://levine-immobilier.fr/acheter/",
+      "priority": "core",
       "http": 200,
       "candidates": 0,
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:33 UTC"
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
     },
     "Agence Immobilière Paris 15": {
       "url": "https://www.agenceimmobiliereparis15.fr/biens-a-vendre-paris-15.html",
+      "priority": "core",
       "http": 200,
       "candidates": 2,
-      "verified": 0,
-      "needs_verification": 1,
-      "detail_fetches": 2,
-      "checked_at": "11:33 UTC"
+      "verified": 1,
+      "needs_verification": 0,
+      "detail_fetches": 1,
+      "checked_at": "13:55 UTC",
+      "checked_ts": 1795960327
     },
     "Breteuil Homes": {
       "url": "https://breteuilhomes.com/achat/paris?surface=60&subAreas=15eme",
+      "priority": "core",
       "http": 200,
       "candidates": 0,
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:33 UTC"
+      "checked_at": "13:55 UTC",
+      "checked_ts": 1795960327
     },
     "La Bonne Agence": {
       "url": "https://la-bonne-agence.com/",
+      "priority": "core",
       "http": 503,
       "candidates": 0,
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:33 UTC"
+      "checked_at": "13:52 UTC",
+      "checked_ts": 1795960327
     },
     "Groupe Marnie Immobilier": {
       "url": "https://www.marnieimmobilier.com/annonces/transaction/Vente.html",
+      "priority": "core",
       "http": 200,
       "candidates": 5,
       "verified": 0,
       "needs_verification": 0,
-      "detail_fetches": 5,
-      "checked_at": "11:33 UTC"
+      "detail_fetches": 0,
+      "checked_at": "13:52 UTC",
+      "checked_ts": 1795960327
     },
     "Conseil Richou Immobilier": {
       "url": "https://www.conseil-richou-immobilier.fr/annonces/transaction/Vente.html",
+      "priority": "core",
       "http": 200,
       "candidates": 1,
       "verified": 0,
       "needs_verification": 0,
-      "detail_fetches": 1,
-      "checked_at": "11:33 UTC"
+      "detail_fetches": 0,
+      "checked_at": "13:52 UTC",
+      "checked_ts": 1795960327
     },
     "City 15 Immobilier": {
       "url": "https://www.city-15-immobilier.fr/vente/paris-75015/appartement/0/0",
+      "priority": "core",
       "http": 200,
       "candidates": 12,
       "verified": 0,
       "needs_verification": 3,
-      "detail_fetches": 8,
-      "checked_at": "11:33 UTC"
+      "detail_fetches": 1,
+      "checked_at": "13:53 UTC",
+      "checked_ts": 1795960327
     },
     "Immobilière Paris 15": {
       "url": "https://www.immobiliereparis15.fr/vente/1",
+      "priority": "core",
       "http": 200,
       "candidates": 11,
       "verified": 0,
       "needs_verification": 0,
-      "detail_fetches": 8,
-      "checked_at": "11:34 UTC"
+      "detail_fetches": 3,
+      "checked_at": "13:53 UTC",
+      "checked_ts": 1795960327
     },
     "Orpi Paris 15e": {
       "url": "https://www.orpi.com/recherche/buy?realEstateTypes[]=appartement&locations[0][value]=paris-15&surface[min]=60",
+      "priority": "core",
       "http": 200,
       "candidates": 16,
       "verified": 1,
       "needs_verification": 1,
-      "detail_fetches": 8,
-      "checked_at": "11:34 UTC"
+      "detail_fetches": 6,
+      "checked_at": "13:55 UTC",
+      "checked_ts": 1795960327
     },
     "Century 21 Paris 15e": {
       "url": "https://century21-paris.fr/acheter/",
+      "priority": "core",
       "http": 200,
       "candidates": 4,
       "verified": 0,
       "needs_verification": 0,
-      "detail_fetches": 4,
-      "checked_at": "11:35 UTC"
+      "detail_fetches": 0,
+      "checked_at": "13:52 UTC",
+      "checked_ts": 1795960327
     },
     "Figaro Immobilier": {
       "url": "https://immobilier.lefigaro.fr/annonces/immobilier-vente-appartement-paris+15eme+75015.html?surfaceMin=60&option=ascenseur",
+      "priority": "core",
       "http": 403,
       "candidates": 0,
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:35 UTC"
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
     },
     "Fredélion Paris": {
       "url": "https://www.fredelion.com/fr/immobilier/vente",
+      "priority": "core",
       "http": 200,
       "candidates": 0,
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:35 UTC"
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
     },
     "Citya Immobilier": {
       "url": "https://www.citya.com/annonces/vente/appartement/paris-15e-arrondissement-75015",
+      "priority": "core",
       "http": 200,
       "candidates": 1,
       "verified": 0,
       "needs_verification": 0,
-      "detail_fetches": 1,
-      "checked_at": "11:35 UTC"
+      "detail_fetches": 0,
+      "checked_at": "13:52 UTC",
+      "checked_ts": 1795960327
     },
     "Laforêt Paris 15e": {
       "url": "https://www.laforet.com/acheter/rechercher?filter[types][]=apartment&filter[cities][]=75115&filter[surface_min]=60",
+      "priority": "core",
       "http": 200,
       "candidates": 11,
       "verified": 0,
       "needs_verification": 8,
-      "detail_fetches": 1,
-      "checked_at": "11:35 UTC"
+      "detail_fetches": 2,
+      "checked_at": "13:52 UTC",
+      "checked_ts": 1795960327
     },
     "Cabinet Bonvallet": {
       "url": "https://cabinet-bonvallet.com/fr/ventes",
+      "priority": "core",
       "http": 200,
       "candidates": 6,
-      "verified": 0,
+      "verified": 1,
       "needs_verification": 3,
-      "detail_fetches": 0,
-      "checked_at": "11:35 UTC"
+      "detail_fetches": 3,
+      "checked_at": "13:52 UTC",
+      "checked_ts": 1795960327
     },
     "L'Agence du 15": {
       "url": "https://www.lagencedu15.fr/",
+      "priority": "core",
       "http": 503,
       "candidates": 0,
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:35 UTC"
+      "checked_at": "13:53 UTC",
+      "checked_ts": 1795960327
+    },
+    "Safti Immobilier": {
+      "url": "https://www.safti.fr/recherche?transaction=achat&propertyType=appartement&location=Paris+15e+Arrondissement+(75015)&surfaceMin=60",
+      "priority": "core",
+      "http": 200,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:52 UTC",
+      "checked_ts": 1795960327
+    },
+    "Espaces Atypiques": {
+      "url": "https://www.espaces-atypiques.com/ventes/?location=75015&type=appartement",
+      "priority": "core",
+      "http": 404,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:52 UTC",
+      "checked_ts": 1795960327
+    },
+    "Immonot (Notaires)": {
+      "url": "https://www.immonot.com/immobilier/vente-appartement-paris-15e-arrondissement-75015.html",
+      "priority": "core",
+      "http": 404,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:52 UTC",
+      "checked_ts": 1795960327
+    },
+    "Imop": {
+      "url": "https://www.imop.fr/acheter/paris-15",
+      "priority": "core",
+      "http": 200,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:52 UTC",
+      "checked_ts": 1795960327
+    },
+    "Optimhome": {
+      "url": "https://www.optimhome.com/fr/acheter/appartement/paris-15eme-75015",
+      "priority": "core",
+      "http": 404,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:52 UTC",
+      "checked_ts": 1795960327
+    },
+    "Junot Immobilier": {
+      "url": "https://www.junot.fr/fr/ventes/appartement/paris-15eme",
+      "priority": "core",
+      "http": 404,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:53 UTC",
+      "checked_ts": 1795960327
+    },
+    "IAD France": {
+      "url": "https://www.iadfrance.fr/annonces/paris-15eme-75015/vente/appartement",
+      "priority": "core",
+      "http": 200,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:53 UTC",
+      "checked_ts": 1795960327
+    },
+    "Casavo": {
+      "url": "https://casavo.com/fr/acheter-maison/paris/",
+      "priority": "core",
+      "http": 404,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:53 UTC",
+      "checked_ts": 1795960327
+    },
+    "Liberkeys": {
+      "url": "https://liberkeys.com/acheter/paris-75015",
+      "priority": "core",
+      "http": 404,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:53 UTC",
+      "checked_ts": 1795960327
+    },
+    "ISAMBERT, votre partenaire depuis 1974": {
+      "url": "https://www.isambert.fr/vente",
+      "priority": "discovered",
+      "http": 200,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:53 UTC",
+      "checked_ts": 1795960327
+    },
+    "Superimmo": {
+      "url": "https://www.superimmo.com/achat/ile-de-france/paris/paris-15eme-arrondissement/appartement",
+      "priority": "core",
+      "http": 503,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:53 UTC",
+      "checked_ts": 1795960327
+    },
+    "Agence Varenne": {
+      "url": "https://www.agencevarenne.fr/fr/ventes/",
+      "priority": "core",
+      "http": "ERR: ConnectTimeout",
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:53 UTC",
+      "checked_ts": 1795960327
+    },
+    "Daniel Féau": {
+      "url": "https://www.danielfeau.com/fr/ventes/paris-15eme",
+      "priority": "core",
+      "http": 404,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:53 UTC",
+      "checked_ts": 1795960327
+    },
+    "ERA Immobilier": {
+      "url": "https://www.eraimmobilier.com/acheter/appartement/paris-15eme-75015",
+      "priority": "core",
+      "http": 404,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:53 UTC",
+      "checked_ts": 1795960327
+    },
+    "Propriétés Privées": {
+      "url": "https://www.proprietes-privees.com/achat/appartement/paris-15eme-75015",
+      "priority": "core",
+      "http": 404,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
+    },
+    "BSK Immobilier": {
+      "url": "https://bskimmobilier.com/achat-appartement-paris-15eme-75015",
+      "priority": "core",
+      "http": 404,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
+    },
+    "Agence immobilière, Vaneau Paris, biens de luxe et prestige": {
+      "url": "https://www.vaneau.fr/fr/vente-immobiliere",
+      "priority": "discovered",
+      "http": 200,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
+    },
+    "Engel & Völkers Paris": {
+      "url": "https://www.engelvoelkers.com/fr-fr/paris/",
+      "priority": "core",
+      "http": 200,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
+    },
+    "Homki": {
+      "url": "https://www.homki-immobilier.com/achat/paris-15e-arrondissement-75015",
+      "priority": "core",
+      "http": 404,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
+    },
+    "Kretz Real Estate": {
+      "url": "https://www.kretzrealestate.com/fr/biens-a-vendre/",
+      "priority": "core",
+      "http": 200,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
+    },
+    "Century 21 France (75015)": {
+      "url": "https://www.century21.fr/annonces/f/achat-appartement/v-paris+15eme/s-60-/",
+      "priority": "core",
+      "http": 410,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
+    },
+    "Arthurimmo.com": {
+      "url": "https://www.arthurimmo.com/recherche,basic.htm?idtt=2&idtypebien=1&ci=750115&surfacemin=60",
+      "priority": "core",
+      "http": 200,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
+    },
+    "Nestenn Immobilier": {
+      "url": "https://nestenn.com/achat-appartement-paris-15-75015",
+      "priority": "core",
+      "http": 200,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
+    },
+    "Guy Hoquet": {
+      "url": "https://www.guy-hoquet.com/achat-vente/appartement/paris-15eme-75015",
+      "priority": "core",
+      "http": 200,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
+    },
+    "PAP (De Particulier à Particulier)": {
+      "url": "https://www.pap.fr/annonce/vente-appartements-paris-15e-g37782-a-partir-de-60-m2",
+      "priority": "core",
+      "http": 403,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
+    },
+    "Sotheby's Realty France": {
+      "url": "https://www.proprietesparisiennes-sothebysrealty.com/fr/ventes/paris-15eme/",
+      "priority": "core",
+      "http": 404,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
+    },
+    "Stéphane Plaza Immobilier": {
+      "url": "https://www.stephaneplazaimmobilier.com/immobilier-acheter?target=buy&type=1&location=75015&surface_min=60",
+      "priority": "core",
+      "http": 403,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
+    },
+    "Moriss Immobilier": {
+      "url": "https://www.morissimmobilier.com/fr/ventes/paris-15eme",
+      "priority": "core",
+      "http": 404,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
+    },
+    "Hosman": {
+      "url": "https://www.hosman.co/annonces",
+      "priority": "core",
+      "http": 200,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
+    },
+    "Green-Acres France": {
+      "url": "https://www.green-acres.fr/properties/paris-15eme-75015/appartement",
+      "priority": "core",
+      "http": 404,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
+    },
+    "Immobilier.notaires.fr": {
+      "url": "https://www.immobilier.notaires.fr/fr/annonces-immobilieres-liste?typeTransaction=VENTE&typeBien=APP&localite=PARIS+15+75015&surfaceMin=60",
+      "priority": "core",
+      "http": 200,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:54 UTC",
+      "checked_ts": 1795960327
+    },
+    "Logic-Immo": {
+      "url": "https://www.logic-immo.com/vente-immobilier-paris-15eme-75015,100_1/options/groupprptypesids=1/minarea=60",
+      "priority": "core",
+      "http": 403,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:55 UTC",
+      "checked_ts": 1795960327
+    },
+    "ParuVendu Immobilier": {
+      "url": "https://www.paruvendu.fr/immobilier/vente/appartement/paris-15eme-75015/",
+      "priority": "core",
+      "http": 404,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:55 UTC",
+      "checked_ts": 1795960327
+    },
+    "Capifrance": {
+      "url": "https://www.capifrance.fr/fr/achat/appartement/paris-15eme-75015",
+      "priority": "core",
+      "http": 404,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:55 UTC",
+      "checked_ts": 1795960327
+    },
+    "Efficity": {
+      "url": "https://www.efficity.com/achat-immobilier/appartement/paris-15e-arrondissement-75015/",
+      "priority": "core",
+      "http": 404,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:55 UTC",
+      "checked_ts": 1795960327
+    },
+    "A Vendre A Louer": {
+      "url": "https://www.avendrealouer.fr/recherche.html?pageIndex=1&sortPropertyName=ReleaseDate&sortDirection=Descending&searchTypeID=1&typeGroupCategoryID=1&localityIds=3-750115&typeGroupIds=2&minimumSurface=60",
+      "priority": "core",
+      "http": 403,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:55 UTC",
+      "checked_ts": 1795960327
+    },
+    "Sextant France": {
+      "url": "https://www.sextantfrance.fr/achat-appartement-paris-15eme-75015",
+      "priority": "core",
+      "http": 404,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:55 UTC",
+      "checked_ts": 1795960327
+    },
+    "Barnes Paris": {
+      "url": "https://www.barnes-paris.com/achat-immobilier-luxe/paris-15eme/",
+      "priority": "core",
+      "http": 200,
+      "candidates": 0,
+      "verified": 0,
+      "needs_verification": 0,
+      "detail_fetches": 0,
+      "checked_at": "13:55 UTC",
+      "checked_ts": 1795960327
     }
   },
   "criteria": {
@@ -252,6 +726,62 @@
     "polygon": "Paris 15e Custom Red Perimeter"
   },
   "listings": [
+    {
+      "id": "auto-3c887ba5de84",
+      "status": "verified",
+      "missingChecks": [],
+      "locationPrecision": "exact",
+      "isBenchmark": false,
+      "isAutoScraped": true,
+      "source": "Agence Immobilière Paris 15",
+      "title": "Convention – Grand T2 possible T3, cave",
+      "street": "Rue Ferdinand Fabre",
+      "metro": "Convention (M12) · ~2 min",
+      "price": 580000,
+      "surface": 62.5,
+      "rooms": 2,
+      "roomsLabel": "2 pièces",
+      "floor": 3,
+      "totalFloors": 6,
+      "elevator": true,
+      "dpe": "D",
+      "lat": 48.838564,
+      "lng": 2.29682,
+      "addedDate": "Auto-scan 29/11 13:55 UTC",
+      "timestamp": 1795960513,
+      "lastSeen": 1795960513,
+      "missedScans": 0,
+      "url": "https://www.agenceimmobiliereparis15.fr/bien-ferdinand-fabre.html",
+      "notes": "Vérifié automatiquement (62.52 m², 3e étage, ascenseur, dans le polygone). Disponible Convention – Grand T2 possible T3, cave Convention · Paris 15e 62,52 m² 2 pièces 3e étage avec ascenseur 580 000 € Convention – 3e étage avec ascenseur – grand T2 possible T3 – cave. Voir le bien → Paris 15e 7"
+    },
+    {
+      "id": "auto-65af9eec919c",
+      "status": "verified",
+      "missingChecks": [],
+      "locationPrecision": "exact",
+      "isBenchmark": false,
+      "isAutoScraped": true,
+      "source": "Cabinet Bonvallet",
+      "title": "Félix Faure – bel ancien pierre de taille – 3/4 pièces avec balcon",
+      "street": "Avenue Félix Faure",
+      "metro": "Félix Faure (M8) · ~2 min",
+      "price": 720000,
+      "surface": 60.5,
+      "rooms": 4,
+      "roomsLabel": "4 pièces",
+      "floor": 2,
+      "totalFloors": 6,
+      "elevator": true,
+      "dpe": "NC",
+      "lat": 48.84193,
+      "lng": 2.29043,
+      "addedDate": "Auto-scan 29/11 13:52 UTC",
+      "timestamp": 1795960365,
+      "lastSeen": 1795960365,
+      "missedScans": 0,
+      "url": "https://cabinet-bonvallet.com/fr/propriete/vente+appartement+paris-15eme+felix-faure-bel-ancien-pierre-de-taille-3-4-pieces-avec-balcon+87215093",
+      "notes": "Vérifié automatiquement (60.5 m², 2e étage, ascenseur, dans le polygone). Exclusivité Appartement, Paris 15ème Félix Faure – bel ancien pierre de taille – 3/4 pièces avec balcon 720 000 € Le Cabinet Bonvallet vous présente, en exclusivité, dans le 15e arrondissement, sur l'avenue Félix Faure, "
+    },
     {
       "id": "auto-7fca4d051f56",
       "status": "verified",
@@ -275,7 +805,7 @@
       "lng": 2.309478,
       "addedDate": "Auto-scan 29/11 11:35 UTC",
       "timestamp": 1795952116,
-      "lastSeen": 1795952116,
+      "lastSeen": 1795960327,
       "missedScans": 0,
       "url": "https://www.orpi.com/annonce-vente-appartement-t5-paris-15-75015-32fc88d1-dc19-41af-9d1e-7e98c7bc88dd/",
       "notes": "Vérifié automatiquement (76 m², 5e étage, ascenseur, dans le polygone). Paris 15ème 5ème étage ascenseur 76 m² 3 chambres. PARIS 15e Nors – VOLONTAIRES / PASTEUR 5 PIÈCES 76 M² – 3 CHAMBRES – 5e ÉTAGE ASCENSEUR – CALME A … Paris 15e 75015"
@@ -305,7 +835,7 @@
       "lng": 2.2952,
       "addedDate": "Auto-scan 29/11 11:35 UTC",
       "timestamp": 1795952152,
-      "lastSeen": 1795952152,
+      "lastSeen": 1795960327,
       "missedScans": 0,
       "url": "https://cabinet-bonvallet.com/fr/propriete/vente+appartement+paris-15eme+87487597",
       "notes": "À vérifier : Rue exacte. Appartement, Paris 15ème Paris 15ᵉ – La Motte-Picquet – Grenelle | 106 m² Carrez, trois chambres 1 248 000 € Le Cabinet Bonvallet vous présente, boulevard de Grenelle, au pied du métro La Motte-Picquet – Grenelle (lignes"
@@ -335,7 +865,7 @@
       "lng": 2.31,
       "addedDate": "Auto-scan 29/11 11:35 UTC",
       "timestamp": 1795952152,
-      "lastSeen": 1795952152,
+      "lastSeen": 1795960327,
       "missedScans": 0,
       "url": "https://cabinet-bonvallet.com/fr/propriete/vente+appartement+paris-15eme+metro-pasteur-5-6-pieces+87449425",
       "notes": "À vérifier : Rue exacte. Appartement, Paris 15ème METRO PASTEUR- 5/6 PIÈCES 1 195 000 € Le Cabinet Bonvallet vous présente à proximité du métro Pasteur et de la gare Montparnasse, un appartement familial de 6 pièces de 111.14 m² Loi Carrez, situ"
@@ -365,7 +895,7 @@
       "lng": 2.2932,
       "addedDate": "Auto-scan 29/11 11:35 UTC",
       "timestamp": 1795952152,
-      "lastSeen": 1795952152,
+      "lastSeen": 1795960327,
       "missedScans": 0,
       "url": "https://cabinet-bonvallet.com/fr/propriete/vente+appartement+paris-15eme+metro-felix-faure-3-pieces-avec-balcons+87281715",
       "notes": "À vérifier : Rue exacte. Exclusivité Appartement, Paris 15ème Metro Felix-Faure 3 PIECES AVEC BALCONS 590 000 € Le cabinet BONVALLET vous presente en exclusivité à proximité du métro FELIX FAURE, un appartement de 3 pièces de 65,76 m², au sein d"
@@ -396,7 +926,7 @@
       "lng": 2.3005,
       "addedDate": "Auto-scan 29/11 11:35 UTC",
       "timestamp": 1795952147,
-      "lastSeen": 1795952147,
+      "lastSeen": 1795960327,
       "missedScans": 0,
       "url": "https://www.laforet.com/agence-immobiliere/paris15felixfaure/acheter/paris-15/appartement-5-pieces-53043886",
       "notes": "À vérifier : Rue exacte, Étage. Nouveauté (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) 0 / 0 Appartement "
@@ -427,7 +957,7 @@
       "lng": 2.3005,
       "addedDate": "Auto-scan 29/11 11:35 UTC",
       "timestamp": 1795952147,
-      "lastSeen": 1795952147,
+      "lastSeen": 1795960327,
       "missedScans": 0,
       "url": "https://www.laforet.com/agence-immobiliere/paris15pasteur/acheter/paris-15/appartement-3-pieces-53027803",
       "notes": "À vérifier : Rue exacte, Étage. (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) 0 / 0 Appartement 625 000 € PARIS (75015) 60 m² • 3 pièces • 1 chambre Ascen"
@@ -458,7 +988,7 @@
       "lng": 2.3005,
       "addedDate": "Auto-scan 29/11 11:35 UTC",
       "timestamp": 1795952147,
-      "lastSeen": 1795952147,
+      "lastSeen": 1795960327,
       "missedScans": 0,
       "url": "https://www.laforet.com/agence-immobiliere/paris15vaugirard/acheter/paris-15/appartement-5-pieces-53023289",
       "notes": "À vérifier : Rue exacte, Étage. (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) 0 / 0 Appartement 1 350 000 € PARIS (75015) 122 m² • 5 pièce"
@@ -489,7 +1019,7 @@
       "lng": 2.3005,
       "addedDate": "Auto-scan 29/11 11:35 UTC",
       "timestamp": 1795952147,
-      "lastSeen": 1795952147,
+      "lastSeen": 1795960327,
       "missedScans": 0,
       "url": "https://www.laforet.com/agence-immobiliere/paris15lourmel/acheter/paris-15/appartement-4-pieces-53022440",
       "notes": "À vérifier : Rue exacte, Étage. Nouveauté (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (n"
@@ -520,7 +1050,7 @@
       "lng": 2.3005,
       "addedDate": "Auto-scan 29/11 11:35 UTC",
       "timestamp": 1795952147,
-      "lastSeen": 1795952147,
+      "lastSeen": 1795960327,
       "missedScans": 0,
       "url": "https://www.laforet.com/agence-immobiliere/paris15vaugirard/acheter/paris-15/appartement-3-pieces-53019016",
       "notes": "À vérifier : Rue exacte, Étage. (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) 0 / 0 Appartement 625 000 € PARIS (75015) 60 m² • 3 pièces • 1 chambre Ascen"
@@ -551,7 +1081,7 @@
       "lng": 2.3005,
       "addedDate": "Auto-scan 29/11 11:35 UTC",
       "timestamp": 1795952147,
-      "lastSeen": 1795952147,
+      "lastSeen": 1795960327,
       "missedScans": 0,
       "url": "https://www.laforet.com/agence-immobiliere/paris15lourmel/acheter/paris-15/appartement-4-pieces-53018717",
       "notes": "À vérifier : Rue exacte, Étage. Nouveauté (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) 0 / 0 Appartement 880 000 € PARIS (75015) 89 m² • "
@@ -582,7 +1112,7 @@
       "lng": 2.3005,
       "addedDate": "Auto-scan 29/11 11:35 UTC",
       "timestamp": 1795952147,
-      "lastSeen": 1795952147,
+      "lastSeen": 1795960327,
       "missedScans": 0,
       "url": "https://www.laforet.com/agence-immobiliere/paris15pasteur/acheter/paris-15/appartement-5-pieces-53012813",
       "notes": "À vérifier : Rue exacte, Étage. (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) 0 / 0 Appartement 1 309 500 € PARIS (75015) 118 m² • 5 pièce"
@@ -613,7 +1143,7 @@
       "lng": 2.3005,
       "addedDate": "Auto-scan 29/11 11:35 UTC",
       "timestamp": 1795952147,
-      "lastSeen": 1795952147,
+      "lastSeen": 1795960327,
       "missedScans": 0,
       "url": "https://www.laforet.com/agence-immobiliere/paris15vaugirard/acheter/paris-15/appartement-4-pieces-53012423",
       "notes": "À vérifier : Rue exacte, Étage. (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel onglet) (nouvel ongl"
@@ -644,7 +1174,7 @@
       "lng": 2.295674,
       "addedDate": "Auto-scan 29/11 11:35 UTC",
       "timestamp": 1795952116,
-      "lastSeen": 1795952116,
+      "lastSeen": 1795960327,
       "missedScans": 0,
       "url": "https://www.orpi.com/annonce-vente-appartement-t3-paris-15-75015-1fd1a88b-4849-46c0-b460-e1bd2c2719c8/",
       "notes": "À vérifier : Étage, Ascenseur. Bel immeuble ancien de standing, Bien distribué, Calme, Profession libérale possible, À visiter au plus vite !. Métro Convention, rue Eugène Gibez, se … Paris 15e 75015"
@@ -676,7 +1206,7 @@
       "lng": 2.3005,
       "addedDate": "Auto-scan 29/11 11:34 UTC",
       "timestamp": 1795952071,
-      "lastSeen": 1795952071,
+      "lastSeen": 1795960327,
       "missedScans": 0,
       "url": "https://www.city-15-immobilier.fr/vente-appartement-3-pieces-paris-75015-973.html",
       "notes": "À vérifier : Rue exacte, Étage, Ascenseur. Paris - 75015 - Appartement 3 pièces 70 m² 3 pièces 2 chambres 4ème / 7 Oui 745 000 € - Référence CTYC854 descriptif complet 70 m² 3 pièces 2 chambres 4ème / 7 Oui Paris 15e 75015"
@@ -708,7 +1238,7 @@
       "lng": 2.3005,
       "addedDate": "Auto-scan 29/11 11:34 UTC",
       "timestamp": 1795952071,
-      "lastSeen": 1795952071,
+      "lastSeen": 1795960327,
       "missedScans": 0,
       "url": "https://www.city-15-immobilier.fr/vente-appartement-4-pieces-paris-75015-942.html",
       "notes": "À vérifier : Rue exacte, Étage, Ascenseur. Exclusivité Paris - 75015 - Appartement 4 pièces 78 m² 4 pièces 2 chambres 5ème / 8 Oui 695 000 € - Référence CTYC819 descriptif complet 78 m² 4 pièces 2 chambres 5ème / 8 Oui Paris 15e 75015"
@@ -739,40 +1269,10 @@
       "lng": 2.3005,
       "addedDate": "Auto-scan 29/11 11:34 UTC",
       "timestamp": 1795952071,
-      "lastSeen": 1795952071,
+      "lastSeen": 1795960327,
       "missedScans": 0,
       "url": "https://www.city-15-immobilier.fr/vente-appartement-4-pieces-paris-75015-941.html",
       "notes": "À vérifier : Rue exacte, Ascenseur. Exclusivité Paris - 75015 - Appartement 4 pièces 111 m² 4 pièces 3 chambres 12ème et dernier étage Oui 1 350 000 € - Référence CTYC842 descriptif complet 111 m² 4 pièces 3 chambres 12ème et dernier étage Oui Paris 15e 75"
-    },
-    {
-      "id": "auto-3c887ba5de84",
-      "status": "needs_verification",
-      "missingChecks": [
-        "Étage"
-      ],
-      "locationPrecision": "exact",
-      "isBenchmark": false,
-      "isAutoScraped": true,
-      "source": "Agence Immobilière Paris 15",
-      "title": "Convention â Grand T2 possible T3, cave",
-      "street": "Rue Ferdinand Fabre",
-      "metro": "Convention (M12) · ~2 min",
-      "price": 580000,
-      "surface": 62.5,
-      "rooms": 2,
-      "roomsLabel": "2 pièces",
-      "floor": null,
-      "totalFloors": null,
-      "elevator": true,
-      "dpe": "D",
-      "lat": 48.838564,
-      "lng": 2.29682,
-      "addedDate": "Auto-scan 29/11 11:33 UTC",
-      "timestamp": 1795951997,
-      "lastSeen": 1795951997,
-      "missedScans": 0,
-      "url": "https://www.agenceimmobiliereparis15.fr/bien-ferdinand-fabre.html",
-      "notes": "À vérifier : Étage. Disponible Convention â Grand T2 possible T3, cave Convention Â· Paris 15e 62,52 mÂ² 2 piÃ¨ces 3e Ã©tage avec ascenseur 580 000 â¬ Convention â 3e Ã©tage avec ascenseur â grand T2 possible T3 â cave. Voir le bie"
     },
     {
       "id": "auto-7f786b5f0a4f",
@@ -799,72 +1299,10 @@
       "lng": 2.2968,
       "addedDate": "Auto-scan 29/11 11:33 UTC",
       "timestamp": 1795951981,
-      "lastSeen": 1795951981,
+      "lastSeen": 1795960327,
       "missedScans": 0,
       "url": "https://www.s-mayorkas.com/308-4-pieces-balcon.html",
       "notes": "À vérifier : Rue exacte. 4 Pièces + balcon Appartement 85 m² - 4 Pièces - Paris 890 000 € HAI* Métro Convention. 4 Pièces 85 m² + balcon situé au 6ème et avant-dernier étage avec ascenseur d'un bel immeuble parisien en pierre de taille. Appartem"
-    },
-    {
-      "id": "auto-df82bb6e6b65",
-      "status": "needs_verification",
-      "missingChecks": [
-        "Étage",
-        "Ascenseur"
-      ],
-      "locationPrecision": "exact",
-      "isBenchmark": false,
-      "isAutoScraped": true,
-      "source": "Agence Blomet",
-      "title": "MAISON LIMITE LILAS , Bagnolet 1 399 000 € product.price.fees_charges.teaser 6 pièce(s) 23",
-      "street": "Rue Blomet",
-      "metro": "Vaugirard (M12) · ~2 min",
-      "price": 1399000,
-      "surface": 231.0,
-      "rooms": 6,
-      "roomsLabel": "6 pièces",
-      "floor": null,
-      "totalFloors": null,
-      "elevator": null,
-      "dpe": "NC",
-      "lat": 48.841024,
-      "lng": 2.301268,
-      "addedDate": "Auto-scan 29/11 11:32 UTC",
-      "timestamp": 1795951967,
-      "lastSeen": 1795951967,
-      "missedScans": 0,
-      "url": "https://www.agenceblomet.fr/annonces/fiches/4-40-26_60652275/maison-limite-lilas.html",
-      "notes": "À vérifier : Étage, Ascenseur. MAISON LIMITE LILAS , Bagnolet 1 399 000 € product.price.fees_charges.teaser 6 pièce(s) 231 m² Réf : MAISONBAGNOLET Acheter Louer Estimer Gestion locative Notre agence Qui sommes-nous Notre équipe Contact Mon compte Ache"
-    },
-    {
-      "id": "auto-56618309bb1c",
-      "status": "needs_verification",
-      "missingChecks": [
-        "Étage",
-        "Ascenseur"
-      ],
-      "locationPrecision": "exact",
-      "isBenchmark": false,
-      "isAutoScraped": true,
-      "source": "Agence Blomet",
-      "title": "Appartement familiale Epinay Sur Seine , Epinay sur seine 181 790 € product.price.fees_cha",
-      "street": "Rue Blomet",
-      "metro": "Vaugirard (M12) · ~2 min",
-      "price": 1399000,
-      "surface": 69.0,
-      "rooms": 4,
-      "roomsLabel": "4 pièces",
-      "floor": null,
-      "totalFloors": null,
-      "elevator": null,
-      "dpe": "NC",
-      "lat": 48.841024,
-      "lng": 2.301268,
-      "addedDate": "Auto-scan 29/11 11:32 UTC",
-      "timestamp": 1795951965,
-      "lastSeen": 1795951965,
-      "missedScans": 0,
-      "url": "https://www.agenceblomet.fr/annonces/fiches/3-33-30_61457335/appartement-familiale-epinay-sur-seine.html",
-      "notes": "À vérifier : Étage, Ascenseur. Appartement familiale Epinay Sur Seine , Epinay sur seine 181 790 € product.price.fees_charges.teaser 4 pièce(s) 69 m² Réf : EPINAY Acheter Louer Estimer Gestion locative Notre agence Qui sommes-nous Notre équipe Contact"
     }
   ]
 }

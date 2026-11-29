@@ -1,11 +1,11 @@
 {
-  "last_discovered": "2026-11-29 13:45 UTC (seeded baseline — expands daily via discover_sources.py)",
+  "last_discovered": "2026-11-29 13:52 UTC",
   "scope": "France entière (100% public, sans authentification — seul l'appartement est filtré sur Paris 15e)",
   "counts": {
-    "total": 56,
+    "total": 58,
     "core": 56,
-    "discovered": 0,
-    "new_this_run": 0
+    "discovered": 2,
+    "new_this_run": 2
   },
   "sources": [
     {
@@ -567,6 +567,28 @@
       "priority": "core",
       "parser": "auto",
       "note": "Agence locale 75015"
+    },
+    {
+      "id": "sirene-vaneau-fr",
+      "name": "Agence immobilière, Vaneau Paris, biens de luxe et prestige",
+      "url": "https://www.vaneau.fr/fr/vente-immobiliere",
+      "category": "discovered_sirene",
+      "scope": "france_wide",
+      "priority": "discovered",
+      "parser": "auto",
+      "note": "Agence SIRENE 68.31Z (Paris) — catalogue /vente résolu",
+      "discovered_at": "2026-11-29"
+    },
+    {
+      "id": "sirene-isambert-fr",
+      "name": "ISAMBERT, votre partenaire depuis 1974",
+      "url": "https://www.isambert.fr/vente",
+      "category": "discovered_sirene",
+      "scope": "france_wide",
+      "priority": "discovered",
+      "parser": "auto",
+      "note": "Agence SIRENE 68.31Z (Paris) — catalogue /vente résolu",
+      "discovered_at": "2026-11-29"
     }
   ]
 }
