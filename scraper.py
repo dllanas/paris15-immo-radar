@@ -119,6 +119,7 @@ KNOWN_STREETS = [
     "Rue Plumet", "Rue du Docteur Roux", "Rue Falguière", "Rue Procession",
     "Villa Croix-Nivert", "Villa Poirier", "Villa Mademoiselle",
     "Villa Saint-Charles", "Square Adanson", "Rue de la Fédération",
+    "Boulevard de Grenelle", "Rue des Favorites", "Rue du Hameau",
     "Rue de la Cavalerie", "Rue du Docteur Finlay", "Rue Émeriau",
     "Rue Rouelle", "Rue Sextius Michel", "Rue Humblot", "Rue Nélaton",
 ]
@@ -213,16 +214,33 @@ def geocode_paris15(street_or_hint: str):
     return None, None, street_or_hint
 
 
-def is_in_paris15(text: str, url: str = "", lat=None, lng=None) -> bool:
+NON_PARIS_CITIES_RE = re.compile(
+    r"\b(bagnolet|[eé]pinay[\s-]sur[\s-]seine|les\s+lilas|limite\s+lilas|la\s+courneuve|"
+    r"saint[\s-]ouen|montreuil|pantin|clichy|courbevoie|puteaux|nanterre|vincennes|"
+    r"nogent|cr[eé]teil|neuilly|levallois|boulogne[\s-]billancourt|issy[\s-]les[\s-]moulineaux|"
+    r"vanves|malakoff|montrouge|meudon|s[eè]vres|clamart|antony|massy|linas|brou|essonne|"
+    r"lyon|marseille|bordeaux|nice|toulouse|lille|nantes|strasbourg|montpellier|rennes|"
+    r"7500[1-9]|7501[0-46-9]|75020|92\d{3}|93\d{3}|94\d{3}|"
+    r"paris\s*(?:[1-9]|1[0-46-9]|20)[eè]m?e?)\b",
+    re.IGNORECASE,
+)
+
+
+def is_in_paris15(text: str, url: str = "", lat=None, lng=None, title: str = "") -> bool:
     """Confirms the listing is in Paris 15e (75015) and not another arrondissement/city."""
+    # Immediately reject if the listing title or URL explicitly names another city/arrondissement
+    head_blob = f"{url} {title}".lower()
+    if NON_PARIS_CITIES_RE.search(head_blob) and not re.search(r"\b(75015|paris[\s\-_]?15[eè]?m?e?)\b", head_blob):
+        return False
+
     if lat is not None and lng is not None:
         if 48.828 <= lat <= 48.856 and 2.268 <= lng <= 2.323:
             return True
         return False
 
-    blob = f"{url} {text}".lower()
+    blob = f"{url} {title} {text}".lower()
 
-    # Explicitly reject other Paris arrondissements or suburbs if 15e isn't mentioned
+    # Explicitly reject if Paris 15e isn't mentioned anywhere
     p15_positive = bool(re.search(
         r"\b(75015|paris\s*15[eè]?m?e?|paris\s*xv[eè]?|paris-15|paris_15|paris15)\b",
         blob,
@@ -230,21 +248,18 @@ def is_in_paris15(text: str, url: str = "", lat=None, lng=None) -> bool:
     if p15_positive:
         return True
 
-    # Check if an inner Paris 15e street/quartier appears without mentioning another arrondissement
-    other_arr = bool(re.search(
-        r"\b(7500[1-9]|7501[0-46-9]|75020|92\d{3}|93\d{3}|94\d{3}|"
-        r"paris\s*(?:[1-9]|1[0-46-9]|20)[eè]m?e?|neuilly|levallois|boulogne|issy|vanves)\b",
-        blob,
-    ))
-    if other_arr:
+    if NON_PARIS_CITIES_RE.search(blob):
         return False
 
     return any(q in blob for q in INNER_QUARTIERS)
 
 
-def is_sold_or_non_apartment(text: str, url: str = "") -> bool:
+def is_sold_or_non_apartment(text: str, url: str = "", title: str = "") -> bool:
     """Rejects sold/under-offer listings, parking spots, shops, houses, or rentals."""
-    blob = f"{url} {text}".lower()
+    head = f"{url} {title}".lower()
+    if re.search(r"\b(maison|pavillon|h[oô]tel\s+particulier|terrain|immeuble\s+de\s+rapport)\b", head):
+        return True
+    blob = f"{url} {title} {text}".lower()
     if re.search(r"\b(vendu|sous\s+offre|sous\s+compromis|lou[eé]|location|murs\s+de\s+boutique|fonds\s+de\s+commerce|local\s+commercial|parking|box|garage|viager|vendu\s+occup[eé])\b", blob):
         return True
     if "/location/" in blob or "/a-louer/" in blob or "/biens-vendus/" in blob:
@@ -257,6 +272,8 @@ def clean_text(raw: str) -> str:
         return ""
     txt = html.unescape(raw)
     txt = txt.replace("\u00a0", " ").replace("\u202f", " ")
+    txt = re.sub(r"\(nouvel onglet\)", "", txt, flags=re.IGNORECASE)
+    txt = re.sub(r"\b0\s*/\s*0\b", "", txt)
     return " ".join(txt.split())
 
 
@@ -324,8 +341,13 @@ def extract_floor(text: str):
     if re.search(r"\b(?:rdc|rez[\s-]de[\s-]chauss[eé]e|rez[\s-]de[\s-]jardin|souplex|0[eè]m?e?\s*[eé]tage|[eé]tage\s*[:\-]?\s*0\b)\b", lower):
         return 0
 
-    # Numeric patterns: "3e étage", "4ème étage", "au 5° étage", "étage : 3", "3 / 6 étages"
-    m = re.search(r"\b(\d{1,2})\s*(?:er|ère|ere|e|ème|eme|°|º)\s*(?:et\s+dernier\s+)?[eé]tage", lower)
+    # Numeric patterns: "3e étage", "4ème étage", "6ème et avant-dernier étage", "au 5° étage"
+    m = re.search(r"\b(\d{1,2})\s*(?:er|ère|ere|e|ème|eme|°|º)\s*(?:et\s+(?:avant[\s-])?dernier\s+)?[eé]tage", lower)
+    if m:
+        return int(m.group(1))
+
+    # Shorthand "4ème / 7" or "5e / 8" (City 15, etc.)
+    m = re.search(r"\b(\d{1,2})\s*(?:er|ère|ere|e|ème|eme)\s*/\s*\d{1,2}\b", lower)
     if m:
         return int(m.group(1))
 
@@ -335,7 +357,7 @@ def extract_floor(text: str):
 
     # French word ordinals: "deuxième étage", "troisième étage", etc.
     for word, num in FRENCH_ORDINALS.items():
-        if re.search(rf"\b{re.escape(word)}\s*(?:et\s+dernier\s+)?[eé]tage\b", lower):
+        if re.search(rf"\b{re.escape(word)}\s*(?:et\s+(?:avant[\s-])?dernier\s+)?[eé]tage\b", lower):
             return num
 
     if re.search(r"\b(?:dernier\s+[eé]tage|[eé]tage\s+[eé]lev[eé]|penthouse)\b", lower):
@@ -386,9 +408,9 @@ def extract_street(text: str):
         if st.lower() in lower:
             return st
 
-    # Generic French street pattern (must start with street type + capitalized words)
+    # Generic French street pattern (allows lowercase street prefix like "boulevard de Grenelle")
     m = re.search(
-        r"\b((?:Rue|Avenue|Boulevard|Place|Impasse|Villa|Passage|Square|All[eé]e|Cit[eé])\s+"
+        r"\b((?:[Rr]ue|[Aa]venue|[Bb]oulevard|[Pp]lace|[Ii]mpasse|[Vv]illa|[Pp]assage|[Ss]quare|[Aa]ll[eé]e|[Cc]it[eé])\s+"
         r"(?:de\s+la\s+|de\s+l['’]|des\s+|du\s+|d['’]|de\s+)?"
         r"[A-ZÉÈÊËÀÂÄÎÏÔÖÙÛÜÇ][a-zA-ZÉÈÊËÀÂÄÎÏÔÖÙÛÜÇéèêëàâäîïôöùûüç'\-]{2,28}"
         r"(?:\s+[A-ZÉÈÊËÀÂÄÎÏÔÖÙÛÜÇ][a-zA-ZÉÈÊËÀÂÄÎÏÔÖÙÛÜÇéèêëàâäîïôöùûüç'\-]{1,22})?)\b",
@@ -451,13 +473,13 @@ def evaluate_and_build_listing(
     overrides = overrides or {}
     full_text = clean_text(f"{title} {raw_text}")
 
-    if is_sold_or_non_apartment(full_text, url):
+    if is_sold_or_non_apartment(full_text, url, title=title):
         return None
 
     lat = overrides.get("lat")
     lng = overrides.get("lng")
 
-    if not is_in_paris15(full_text, url, lat=lat, lng=lng):
+    if not is_in_paris15(full_text, url, lat=lat, lng=lng, title=title):
         return None
 
     surface = overrides.get("surface") or extract_surface(full_text)
@@ -575,14 +597,23 @@ def evaluate_and_build_listing(
 # 4. DETAIL-PAGE FETCHER & GENERIC STRUCTURED EXTRACTOR
 # ==============================================================================
 def fetch_html(url: str, etag_cache: dict = None, referer: str = "https://www.google.fr/"):
-    """Polite HTTP GET with optional ETag conditional caching."""
+    """Polite HTTP GET with ETag caching and UTF-8 charset safeguard (prevents mojibake)."""
     headers = {"Referer": referer}
     if etag_cache is not None and url in etag_cache:
         headers["If-None-Match"] = etag_cache[url]
 
     resp = SESSION.get(url, headers=headers, timeout=15)
-    if resp.status_code == 200 and etag_cache is not None and "ETag" in resp.headers:
-        etag_cache[url] = resp.headers["ETag"]
+    if resp.status_code == 200:
+        if etag_cache is not None and "ETag" in resp.headers:
+            etag_cache[url] = resp.headers["ETag"]
+        ct = (resp.headers.get("Content-Type") or "").lower()
+        if "charset" not in ct:
+            # Many French agency servers omit charset in headers while serving UTF-8 HTML
+            head_bytes = resp.content[:2048].lower()
+            if b"utf-8" in head_bytes or b"utf8" in head_bytes:
+                resp.encoding = "utf-8"
+            else:
+                resp.encoding = resp.apparent_encoding or "utf-8"
     return resp
 
 
@@ -1233,62 +1264,233 @@ def parse_orpi(soup: BeautifulSoup, page_url: str):
     return candidates
 
 
-def parse_generic_fallback(soup: BeautifulSoup, page_url: str):
-    """Fallback parser for agencies that might recover from temporary 503s."""
+def parse_universal_jsonld_and_html(soup: BeautifulSoup, page_url: str):
+    """
+    Universal parser for national portals, notaires, mandataires, prestige sites,
+    and France-wide discovered agencies (`sources.json`).
+    1) Extracts structured JSON-LD (`Apartment`, `SingleFamilyResidence`, `RealEstateListing`,
+       `Residence`, `Product`, `ItemList`).
+    2) Falls back to scanning semantic HTML listing cards (also detecting Poliris/Apimo links).
+    """
     candidates = []
     seen = set()
-    cards = soup.find_all(["article", "div", "li"], class_=re.compile(r"(annonce|bien|property|item|listing|card)", re.I))
-    for card in cards[:40]:
+
+    # Check if this discovered agency runs Poliris/Apimo (`fiches/` links)
+    if soup.select("a[href*='fiches/']"):
+        poliris = parse_poliris_camus(soup, page_url)
+        if poliris:
+            return poliris
+
+    # 1. Structured JSON-LD extraction
+    def _walk_jsonld(node):
+        if isinstance(node, list):
+            for x in node:
+                _walk_jsonld(x)
+        elif isinstance(node, dict):
+            if "@graph" in node:
+                _walk_jsonld(node["@graph"])
+            t = node.get("@type")
+            types = [t] if isinstance(t, str) else (t if isinstance(t, list) else [])
+
+            if "ItemList" in types:
+                for el in node.get("itemListElement", []):
+                    item = el.get("item") if isinstance(el, dict) and isinstance(el.get("item"), dict) else el
+                    if isinstance(item, dict):
+                        _walk_jsonld(item)
+
+            if any(k in types for k in ("Apartment", "SingleFamilyResidence", "RealEstateListing", "Residence", "Product", "ListItem")):
+                u = node.get("url")
+                if not u:
+                    return
+                href = urljoin(page_url, str(u))
+                if href in seen or href.rstrip("/") == page_url.rstrip("/"):
+                    return
+                name = clean_text(str(node.get("name") or ""))
+                desc = clean_text(str(node.get("description") or ""))
+                addr = node.get("address")
+                addr_str = ""
+                if isinstance(addr, dict):
+                    addr_str = " ".join(str(addr.get(k) or "") for k in ("streetAddress", "addressLocality", "postalCode"))
+                combined = f"{name} {desc} {addr_str}"
+                if not is_in_paris15(combined, href, title=name):
+                    return
+                if is_sold_or_non_apartment(combined, href, title=name):
+                    return
+
+                overrides = {}
+                fs = node.get("floorSize")
+                if isinstance(fs, dict) and fs.get("value"):
+                    try:
+                        overrides["surface"] = float(fs["value"])
+                    except ValueError:
+                        pass
+                surf = overrides.get("surface") or extract_surface(combined)
+                if surf and surf < 60:
+                    return
+
+                offers = node.get("offers") or node.get("mainEntity")
+                if isinstance(offers, dict) and offers.get("price"):
+                    try:
+                        p = int(float(offers["price"]))
+                        if 180000 <= p <= 9000000:
+                            overrides["price"] = p
+                    except ValueError:
+                        pass
+
+                geo = node.get("geo")
+                if isinstance(geo, dict) and "latitude" in geo and "longitude" in geo:
+                    try:
+                        overrides["lat"] = float(geo["latitude"])
+                        overrides["lng"] = float(geo["longitude"])
+                    except ValueError:
+                        pass
+
+                if isinstance(addr, dict) and addr.get("streetAddress"):
+                    overrides["street"] = clean_text(str(addr["streetAddress"]))
+
+                seen.add(href)
+                candidates.append({
+                    "url": href,
+                    "title": name or f"Appartement Paris 15e",
+                    "card_text": combined,
+                    "overrides": overrides,
+                })
+
+    for sc in soup.find_all("script", type="application/ld+json"):
+        try:
+            _walk_jsonld(json.loads(sc.string or ""))
+        except Exception:
+            continue
+
+    if candidates:
+        return candidates[:25]
+
+    # 2. Semantic HTML card fallback
+    cards = soup.find_all(
+        ["article", "div", "li"],
+        class_=re.compile(r"(annonce|bien|property|item|listing|card|product|estate|ad-)", re.I),
+    )
+    for card in cards[:45]:
         text = clean_text(card.get_text(" ", strip=True))
-        if len(text) < 35 or ("m²" not in text.lower() and "m2" not in text.lower()):
+        if len(text) < 35 or len(text) > 1500:
             continue
-        if not is_in_paris15(text, page_url):
-            continue
-        surf = extract_surface(text)
-        if surf and surf < 60:
+        if "m²" not in text.lower() and "m2" not in text.lower():
             continue
         a = card.find("a", href=True)
         href = urljoin(page_url, a["href"]) if a else page_url
         if href in seen:
             continue
-        seen.add(href)
         h = card.find(["h2", "h3", "h4"])
         title = clean_text(h.get_text(" ", strip=True)) if h else text[:90]
+        if is_sold_or_non_apartment(text, href, title=title):
+            continue
+        if not is_in_paris15(text, href, title=title):
+            continue
+        surf = extract_surface(text)
+        if surf and surf < 60:
+            continue
+        seen.add(href)
         candidates.append({
             "url": href,
             "title": title,
             "card_text": text,
             "overrides": {},
         })
-    return candidates
+    return candidates[:25]
 
 
 # ==============================================================================
-# 6. TARGET REGISTRY (ALL VERIFIED CATALOG URLS)
+# 6. PARSER REGISTRY & DYNAMIC `sources.json` LOADER (FRANCE-WIDE)
 # ==============================================================================
-SOURCES = [
-    ("Figaro Immobilier", "https://immobilier.lefigaro.fr/annonces/immobilier-vente-appartement-paris+15eme+75015.html?surfaceMin=60&option=ascenseur", parse_figaro),
-    ("PAP", "https://www.pap.fr/annonce/vente-appartements-paris-15e-g37782-a-partir-de-60-m2", parse_pap),
-    ("Laforêt Paris 15e", "https://www.laforet.com/acheter/rechercher?filter[types][]=apartment&filter[cities][]=75115&filter[surface_min]=60", parse_laforet),
-    ("Citya Immobilier", "https://www.citya.com/annonces/vente/appartement/paris-15e-arrondissement-75015", parse_citya),
-    ("Agence Immobilière Paris 15", "https://www.agenceimmobiliereparis15.fr/biens-a-vendre-paris-15.html", parse_agenceimmoparis15),
-    ("City 15 Immobilier", "https://www.city-15-immobilier.fr/vente/paris-75015/appartement/0/0", parse_city15),
-    ("Cabinet Bonvallet", "https://cabinet-bonvallet.com/fr/ventes", parse_bonvallet),
-    ("Fredélion Paris 15 Convention", "https://paris-15-convention.fredelion.com/fr/immobilier/vente", parse_fredelion),
-    ("Fredélion Paris", "https://www.fredelion.com/fr/immobilier/vente", parse_fredelion),
-    ("Immobilière Paris 15", "https://www.immobiliereparis15.fr/vente/1", parse_immobiliereparis15),
-    ("Lévine Immobilier", "https://levine-immobilier.fr/acheter/", parse_levine),
-    ("Century 21 Paris 15e", "https://century21-paris.fr/acheter/", parse_c21_paris),
-    ("Agence Immotec", "https://agence-immotec.com/acheter/", parse_immotec),
-    ("S. Mayorkas Immobilier", "https://www.s-mayorkas.com/a-vendre/1", parse_smayorkas),
-    ("Agence Blomet", "https://www.agenceblomet.fr/annonces/transaction/Vente.html", parse_poliris_camus),
-    ("Groupe Marnie Immobilier", "https://www.marnieimmobilier.com/annonces/transaction/Vente.html", parse_poliris_camus),
-    ("Conseil Richou Immobilier", "https://www.conseil-richou-immobilier.fr/annonces/transaction/Vente.html", parse_poliris_camus),
-    ("Breteuil Homes", "https://breteuilhomes.com/achat/paris?surface=60&subAreas=15eme", parse_breteuil),
-    ("Orpi Paris 15e", "https://www.orpi.com/recherche/buy?realEstateTypes[]=appartement&locations[0][value]=paris-15&surface[min]=60", parse_orpi),
-    ("L'Agence du 15", "https://www.lagencedu15.fr/", parse_generic_fallback),
-    ("La Bonne Agence", "https://la-bonne-agence.com/", parse_generic_fallback),
+PARSER_MAP = {
+    "figaro": parse_figaro,
+    "pap": parse_pap,
+    "laforet": parse_laforet,
+    "citya": parse_citya,
+    "agenceimmoparis15": parse_agenceimmoparis15,
+    "city15": parse_city15,
+    "bonvallet": parse_bonvallet,
+    "fredelion": parse_fredelion,
+    "immobiliereparis15": parse_immobiliereparis15,
+    "levine": parse_levine,
+    "c21_paris": parse_c21_paris,
+    "immotec": parse_immotec,
+    "smayorkas": parse_smayorkas,
+    "poliris_camus": parse_poliris_camus,
+    "breteuil": parse_breteuil,
+    "orpi": parse_orpi,
+    "auto": parse_universal_jsonld_and_html,
+}
+
+# Built-in fallback list if `sources.json` is absent
+FALLBACK_SOURCES = [
+    {"name": "Figaro Immobilier", "url": "https://immobilier.lefigaro.fr/annonces/immobilier-vente-appartement-paris+15eme+75015.html?surfaceMin=60&option=ascenseur", "parser": "figaro", "priority": "core"},
+    {"name": "PAP", "url": "https://www.pap.fr/annonce/vente-appartements-paris-15e-g37782-a-partir-de-60-m2", "parser": "pap", "priority": "core"},
+    {"name": "Laforêt Paris 15e", "url": "https://www.laforet.com/acheter/rechercher?filter[types][]=apartment&filter[cities][]=75115&filter[surface_min]=60", "parser": "laforet", "priority": "core"},
+    {"name": "Citya Immobilier", "url": "https://www.citya.com/annonces/vente/appartement/paris-15e-arrondissement-75015", "parser": "citya", "priority": "core"},
+    {"name": "Orpi Paris 15e", "url": "https://www.orpi.com/recherche/buy?realEstateTypes[]=appartement&locations[0][value]=paris-15&surface[min]=60", "parser": "orpi", "priority": "core"},
+    {"name": "Agence Immobilière Paris 15", "url": "https://www.agenceimmobiliereparis15.fr/biens-a-vendre-paris-15.html", "parser": "agenceimmoparis15", "priority": "core"},
+    {"name": "City 15 Immobilier", "url": "https://www.city-15-immobilier.fr/vente/paris-75015/appartement/0/0", "parser": "city15", "priority": "core"},
+    {"name": "Cabinet Bonvallet", "url": "https://cabinet-bonvallet.com/fr/ventes", "parser": "bonvallet", "priority": "core"},
+    {"name": "Fredélion Paris 15 Convention", "url": "https://paris-15-convention.fredelion.com/fr/immobilier/vente", "parser": "fredelion", "priority": "core"},
+    {"name": "Immobilière Paris 15", "url": "https://www.immobiliereparis15.fr/vente/1", "parser": "immobiliereparis15", "priority": "core"},
+    {"name": "Lévine Immobilier", "url": "https://levine-immobilier.fr/acheter/", "parser": "levine", "priority": "core"},
+    {"name": "Century 21 Paris 15e", "url": "https://century21-paris.fr/acheter/", "parser": "c21_paris", "priority": "core"},
+    {"name": "Agence Immotec", "url": "https://agence-immotec.com/acheter/", "parser": "immotec", "priority": "core"},
+    {"name": "S. Mayorkas Immobilier", "url": "https://www.s-mayorkas.com/a-vendre/1", "parser": "smayorkas", "priority": "core"},
+    {"name": "Agence Blomet", "url": "https://www.agenceblomet.fr/annonces/transaction/Vente.html", "parser": "poliris_camus", "priority": "core"},
+    {"name": "Groupe Marnie Immobilier", "url": "https://www.marnieimmobilier.com/annonces/transaction/Vente.html", "parser": "poliris_camus", "priority": "core"},
+    {"name": "Conseil Richou Immobilier", "url": "https://www.conseil-richou-immobilier.fr/annonces/transaction/Vente.html", "parser": "poliris_camus", "priority": "core"},
+    {"name": "Breteuil Homes", "url": "https://breteuilhomes.com/achat/paris?surface=60&subAreas=15eme", "parser": "breteuil", "priority": "core"},
 ]
+
+MAX_DISCOVERED_SOURCES_PER_RUN = 25
+
+
+def load_targets_for_run(prev_stats: dict):
+    """
+    Loads public sources dynamically from `sources.json` (falling back to FALLBACK_SOURCES).
+    Scans all `core` national/local sources every 30-min run, plus a round-robin batch
+    of up to MAX_DISCOVERED_SOURCES_PER_RUN France-wide discovered sources (least recently
+    scanned first) so every site in France gets scanned without timing out GitHub Actions.
+    """
+    raw_sources = []
+    if os.path.exists("sources.json"):
+        try:
+            with open("sources.json", "r", encoding="utf-8") as f:
+                data = json.load(f)
+                raw_sources = data.get("sources", []) if isinstance(data, dict) else data
+        except Exception as e:
+            print(f"[Warn] Could not read sources.json ({e}) — using built-in fallback.")
+
+    if not raw_sources:
+        raw_sources = FALLBACK_SOURCES
+
+    core_list = []
+    discovered_list = []
+    for s in raw_sources:
+        if not isinstance(s, dict) or not s.get("url"):
+            continue
+        name = s.get("name") or urlparse(s["url"]).hostname or "Agence"
+        parser_key = s.get("parser", "auto")
+        parser_fn = PARSER_MAP.get(parser_key, parse_universal_jsonld_and_html)
+        entry = (name, s["url"], parser_fn, s.get("priority", "core"))
+        if s.get("priority") == "discovered":
+            discovered_list.append(entry)
+        else:
+            core_list.append(entry)
+
+    # Sort discovered sources least-recently-scanned first so rotation is fair
+    discovered_list.sort(key=lambda e: (prev_stats.get(e[0]) or {}).get("checked_ts", 0))
+    batch_discovered = discovered_list[:MAX_DISCOVERED_SOURCES_PER_RUN]
+
+    selected = core_list + batch_discovered
+    random.shuffle(selected)
+    print(
+        f"Loaded {len(raw_sources)} total sources from sources.json -> scanning "
+        f"{len(core_list)} core + {len(batch_discovered)}/{len(discovered_list)} France-wide discovered."
+    )
+    return selected, len(raw_sources)
 
 
 # ==============================================================================
@@ -1312,8 +1514,7 @@ def run_scan():
             print(f"[Warn] Could not load existing listings.json: {e}")
 
     etag_cache = existing_data.get("etag_cache", {})
-    # Keep track of URLs already inspected & rejected so we don't re-fetch their
-    # detail pages every 30 minutes (expires after 7 days).
+    prev_source_stats = existing_data.get("source_stats", {})
     inspected_urls = existing_data.get("inspected_urls", {})
     now_ts = int(time.time())
     inspected_urls = {
@@ -1321,31 +1522,43 @@ def run_scan():
         if isinstance(ts, int) and (now_ts - ts) < 7 * 86400
     }
 
+    # Re-validate existing saved listings to purge any legacy non-Paris or house false positives
     existing_by_id = {}
     for item in existing_data.get("listings", []):
-        if isinstance(item, dict) and item.get("id"):
-            existing_by_id[item["id"]] = item
+        if not isinstance(item, dict) or not item.get("id"):
+            continue
+        title = item.get("title", "")
+        url = item.get("url", "")
+        if is_sold_or_non_apartment(item.get("notes", ""), url, title=title):
+            continue
+        if not is_in_paris15(item.get("notes", ""), url, title=title):
+            continue
+        # If an existing item had mojibake ("Ã©" or "â€“"), drop it so this scan re-parses it cleanly!
+        if "Ã©" in (title + item.get("notes", "")) or "â€“" in title:
+            continue
+        existing_by_id[item["id"]] = item
 
-    source_stats = {}
+    source_stats = dict(prev_source_stats)
     seen_ids_by_source = {}
     successful_sources = set()
     total_detail_fetches = 0
 
-    targets = list(SOURCES)
-    random.shuffle(targets)
+    targets, total_registered_sources = load_targets_for_run(prev_source_stats)
 
-    for source_name, page_url, parser_fn in targets:
+    for source_name, page_url, parser_fn, priority in targets:
         stat = {
             "url": page_url,
+            "priority": priority,
             "http": None,
             "candidates": 0,
             "verified": 0,
             "needs_verification": 0,
             "detail_fetches": 0,
             "checked_at": datetime.now(timezone.utc).strftime("%H:%M UTC"),
+            "checked_ts": now_ts,
         }
         try:
-            time.sleep(random.uniform(1.5, 3.8))
+            time.sleep(random.uniform(1.0, 2.6))
             resp = fetch_html(page_url, etag_cache=etag_cache)
             stat["http"] = resp.status_code
 
@@ -1386,7 +1599,6 @@ def run_scan():
                 if c_url in inspected_urls:
                     continue
 
-                # Quick pre-evaluation on card text first
                 card_text = cand["card_text"]
                 overrides = dict(cand.get("overrides") or {})
 
@@ -1398,14 +1610,11 @@ def run_scan():
                     overrides=overrides,
                 )
 
-                # If card text alone already strictly verifies everything (exact street + floor + elevator),
-                # skip fetching the detail page!
                 if pre_eval and pre_eval["status"] == "verified":
                     existing_by_id[pre_eval["id"]] = pre_eval
                     stat["verified"] += 1
                     continue
 
-                # Fetch detail page when within per-source & global budgets
                 can_fetch_detail = (
                     c_url != page_url
                     and source_detail_fetches < MAX_DETAIL_FETCHES_PER_SOURCE
@@ -1440,8 +1649,6 @@ def run_scan():
                     else:
                         stat["needs_verification"] += 1
                 elif fetched_detail or c_url == page_url:
-                    # Only cache rejection if we actually inspected the detail page
-                    # (so budget-deferred candidates get picked up on the next 30-min run).
                     inspected_urls[c_url] = now_ts
 
             print(
@@ -1463,7 +1670,6 @@ def run_scan():
             item["missedScans"] = item.get("missedScans", 0) + 1
             if item["missedScans"] >= STALE_SCANS_BEFORE_PRUNE:
                 continue
-        # Ensure backwards-compatible status field
         if "status" not in item:
             item["status"] = "verified"
         kept_listings.append(item)
@@ -1478,6 +1684,7 @@ def run_scan():
     output = {
         "last_updated": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "scan_interval": "Every 30 minutes",
+        "sources_registered": total_registered_sources,
         "counts": {
             "verified": verified_count,
             "needs_verification": verify_count,
@@ -1500,7 +1707,7 @@ def run_scan():
 
     print(
         f"\nScan complete: {verified_count} verified + {verify_count} needs_verification "
-        f"= {len(kept_listings)} saved listings."
+        f"= {len(kept_listings)} saved listings (across {total_registered_sources} registered France-wide sources)."
     )
 
 
