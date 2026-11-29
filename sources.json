@@ -2,8 +2,8 @@
   "last_discovered": "2026-11-29 20:21 UTC",
   "scope": "France entière (100% public, sans authentification — seul l'appartement est filtré sur Paris 15e)",
   "counts": {
-    "total": 31,
-    "core": 30,
+    "total": 33,
+    "core": 32,
     "discovered": 1,
     "new_this_run": 0
   },
@@ -157,6 +157,26 @@
       "priority": "core",
       "parser": "auto",
       "note": "Réseau national biens de caractère — catalogue ventes"
+    },
+    {
+      "id": "moriss-15",
+      "name": "Moriss Immobilier (Paris 15e)",
+      "url": "https://www.morissimmobilier.com/achat-appartements/?type=&city%5B%5D=75015+Paris&surface=&nb-bedrooms=&budget=",
+      "category": "prestige",
+      "scope": "local",
+      "priority": "core",
+      "parser": "moriss",
+      "note": "Catalogue appartements à vendre Paris 15e (vérifié 200)"
+    },
+    {
+      "id": "moriss-commerce",
+      "name": "Moriss Immobilier (Agence Commerce)",
+      "url": "https://www.morissimmobilier.com/agences/agence-immobiliere-commerce/",
+      "category": "local",
+      "scope": "local",
+      "priority": "core",
+      "parser": "moriss",
+      "note": "Agence Moriss Commerce — cœur du polygone Paris 15e"
     },
     {
       "id": "breteuilhomes",

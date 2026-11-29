@@ -1116,6 +1116,67 @@ def parse_paruvendu(soup: BeautifulSoup, page_url: str):
     return candidates[:25]
 
 
+def parse_moriss(soup: BeautifulSoup, page_url: str):
+    """Parser for Moriss Immobilier (Paris 15e catalog & Agence Commerce page)."""
+    candidates = []
+    seen = set()
+    page_is_p15 = ("75015" in page_url) or ("commerce" in page_url.lower())
+
+    cards = soup.select(".products-line")
+    if cards:
+        for card in cards:
+            status_el = card.select_one(".products-line-image-status")
+            if status_el:
+                st_txt = clean_text(status_el.get_text(" ", strip=True)).lower()
+                if st_txt and "disponible" not in st_txt and "nouveaut" not in st_txt and "exclusiv" not in st_txt:
+                    continue
+            title_link = card.select_one("h3.products-bloc-title a[href]") or card.select_one("a[href*='/biens/']")
+            if not title_link:
+                continue
+            href = urljoin(page_url, title_link["href"])
+            if href in seen:
+                continue
+            title = clean_text(title_link.get_text(" ", strip=True))
+            text = clean_text(card.get_text(" ", strip=True))
+            if is_sold_or_non_apartment(text, href, title=title):
+                continue
+            if not page_is_p15 and not is_in_paris15(text, href, title=title):
+                continue
+            surf = extract_surface(f"{title} {text}")
+            if surf and surf < 60:
+                continue
+            seen.add(href)
+            candidates.append({
+                "url": href,
+                "title": title or "Appartement Paris 15e · Moriss",
+                "card_text": f"{title} {text} {'Paris 15e 75015' if page_is_p15 else ''}".strip(),
+                "overrides": {},
+            })
+        return candidates
+
+    # Fallback for Moriss agency page links (`/biens/...`)
+    for a in soup.select("a[href*='/biens/']"):
+        href = urljoin(page_url, a["href"])
+        if href in seen:
+            continue
+        card = a.find_parent(["article", "div", "li"]) or a.parent
+        text = clean_text(card.get_text(" ", strip=True))
+        title = clean_text(a.get_text(" ", strip=True)) or href.rstrip("/").split("/")[-1].replace("-", " ").title()
+        if is_sold_or_non_apartment(text, href, title=title):
+            continue
+        surf = extract_surface(f"{title} {text}")
+        if surf and surf < 60:
+            continue
+        seen.add(href)
+        candidates.append({
+            "url": href,
+            "title": title[:110],
+            "card_text": f"{title} {text} {'Paris 15e 75015' if page_is_p15 else ''}".strip(),
+            "overrides": {},
+        })
+    return candidates[:25]
+
+
 def parse_immobiliereparis15(soup: BeautifulSoup, page_url: str):
     candidates = []
     seen = set()
@@ -1500,6 +1561,7 @@ PARSER_MAP = {
     "figaro": parse_figaro,
     "pap": parse_pap,
     "paruvendu": parse_paruvendu,
+    "moriss": parse_moriss,
     "laforet": parse_laforet,
     "citya": parse_citya,
     "agenceimmoparis15": parse_agenceimmoparis15,
