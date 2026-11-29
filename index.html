@@ -140,9 +140,14 @@
           <span>All <span class="total-sources-count">56</span> Public Sources (<span id="checked-sources-badge">0</span>/<span class="total-sources-count">56</span>)</span>
         </button>
 
-        <button onclick="fetchHourlyFeed(true)" id="scan-btn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer">
+        <button onclick="openTriggerScanModal()" id="trigger-scan-btn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition cursor-pointer" title="Déclencher réellement scraper.py via GitHub Actions">
+          <i data-lucide="play" class="w-4 h-4"></i>
+          <span>Lancer un scan</span>
+        </button>
+
+        <button onclick="fetchHourlyFeed(true)" id="scan-btn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer" title="Recharger listings.json et sources.json">
           <i data-lucide="refresh-cw" id="scan-icon" class="w-4 h-4 text-slate-600"></i>
-          <span class="hidden sm:inline">Refresh Feed</span>
+          <span class="hidden sm:inline">Actualiser</span>
         </button>
 
         <button onclick="openPythonModal()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer" title="View 30-Min Cron & Python Scraper Setup">
@@ -247,8 +252,8 @@
         <div class="lg:col-span-2">
           <label for="filter-rooms" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Rooms (Pièces)</label>
           <select id="filter-rooms" onchange="updateFilters()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500/30">
-            <option value="2">2+ pièces</option>
-            <option value="3" selected>3+ pièces (2+ ch.)</option>
+            <option value="2" selected>2+ pièces (incl. grands T2 ≥60m²)</option>
+            <option value="3">3+ pièces (2+ ch.)</option>
             <option value="4">4+ pièces (3+ ch.)</option>
           </select>
         </div>
@@ -651,6 +656,64 @@
           <button onclick="importSyncData()" class="mt-2 w-full px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold transition cursor-pointer">
             Fusionner &amp; Importer
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: Lancer le Scraper en direct (GitHub Actions workflow_dispatch) -->
+  <div id="trigger-scan-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-slate-900">Relancer le Scraper maintenant</h3>
+          <p class="text-xs text-slate-500">Déclenche réellement <code>scraper.py</code> sur GitHub Actions et met à jour les annonces dès la fin.</p>
+        </div>
+        <button onclick="closeTriggerScanModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 text-xs text-slate-700">
+        <div id="live-scan-status-box" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+            <span id="live-scan-status-text" class="font-bold">Lancement du scan en cours…</span>
+          </div>
+          <a id="live-scan-run-link" href="https://github.com/dllanas/paris15-immo-radar/actions" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-emerald-800 shrink-0">Voir logs →</a>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="gh-token-input" class="font-bold text-slate-800">Option 1 (1 clic direct) — Token GitHub personnel</label>
+            <span id="gh-token-saved-badge" class="hidden px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold">Token enregistré ✓</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            Crée un <strong>Fine-grained token</strong> sur <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" class="text-indigo-600 underline font-semibold">GitHub Settings</a> (dépôt <code>paris15-immo-radar</code> uniquement, permission <code>Actions: Read and write</code>). Il reste stocké uniquement dans ton navigateur.
+          </p>
+          <div class="flex gap-2">
+            <input id="gh-token-input" type="password" placeholder="github_pat_..." class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-mono text-slate-800" />
+            <button type="button" onclick="saveGhToken()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold cursor-pointer shrink-0">Enregistrer</button>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-[11px] font-medium text-slate-600 cursor-pointer pt-1">
+            <input type="checkbox" id="trigger-run-discovery" class="rounded border-slate-300 text-emerald-600" />
+            <span>Inclure la découverte France entière (<code>discover_sources.py</code>, +1–2 min)</span>
+          </label>
+
+          <button type="button" onclick="triggerLiveScraper()" id="trigger-now-btn" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition cursor-pointer flex items-center justify-center gap-2">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>Lancer le scraper maintenant (API GitHub Actions)</span>
+          </button>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-[11px] text-slate-500">Option 2 (sans token) : déclencher directement sur GitHub</span>
+          <a href="https://github.com/dllanas/paris15-immo-radar/actions/workflows/hourly_scan.yml" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold transition">
+            <span>Ouvrir GitHub Actions</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          </a>
         </div>
       </div>
     </div>
@@ -1076,10 +1139,14 @@
     }
 
     async function fetchHourlyFeed(manualTrigger = false) {
-      const icon = document.getElementById("scan-icon");
-      if (icon && manualTrigger) icon.classList.add("animate-spin");
+      const scanBtn = document.getElementById("scan-btn");
+      const iconSvg = scanBtn ? scanBtn.querySelector("svg, #scan-icon") : null;
+      if (iconSvg && manualTrigger) iconSvg.classList.add("animate-spin");
 
       try {
+        if (manualTrigger) {
+          await fetchSourcesDirectory();
+        }
         const res = await fetch(`./listings.json?t=${Date.now()}`, { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
@@ -1100,9 +1167,9 @@
             benchToggle.checked = true;
           }
           if (manualTrigger) {
-            const ver = hourlyFeedListings.filter(l => (l.status || "verified") === "verified").length;
-            const need = hourlyFeedListings.filter(l => l.status === "needs_verification").length;
-            showToast(`Flux synchronisé (${ver} vérifiées · ${need} à vérifier).`);
+            const ver = getAllValidListings().length;
+            const need = getAllNeedsVerificationListings().length;
+            showToast(`Données rechargées (${ver} vérifiées · ${need} à vérifier · Maj ${data.last_updated || ""}).`);
           }
         }
       } catch (err) {
@@ -1112,10 +1179,143 @@
           showToast("Règles polygone & ≥60m² vérifiées (synchro JSON active en ligne).");
         }
       } finally {
-        if (icon) setTimeout(() => icon.classList.remove("animate-spin"), 450);
+        setTimeout(() => {
+          const curIcon = document.getElementById("scan-btn")?.querySelector("svg, #scan-icon");
+          if (curIcon) curIcon.classList.remove("animate-spin");
+        }, 450);
         renderSourcePills();
         updateFilters();
       }
+    }
+
+    // --- Modal 6: Trigger Real GitHub Actions Scraper from the Web UI ---
+    const STORAGE_KEY_GH_TOKEN = "paris15_gh_actions_token_v1";
+    const GH_REPO = "dllanas/paris15-immo-radar";
+    const GH_WORKFLOW = "hourly_scan.yml";
+    let _scanPollTimer = null;
+
+    function openTriggerScanModal() {
+      document.getElementById("trigger-scan-modal").classList.remove("hidden");
+      const saved = localStorage.getItem(STORAGE_KEY_GH_TOKEN) || "";
+      const input = document.getElementById("gh-token-input");
+      const badge = document.getElementById("gh-token-saved-badge");
+      if (input) input.value = saved;
+      if (badge) badge.classList.toggle("hidden", !saved);
+      if (typeof lucide !== "undefined") lucide.createIcons();
+    }
+
+    function closeTriggerScanModal() {
+      document.getElementById("trigger-scan-modal").classList.add("hidden");
+    }
+
+    function saveGhToken() {
+      const val = document.getElementById("gh-token-input").value.trim();
+      if (val) {
+        localStorage.setItem(STORAGE_KEY_GH_TOKEN, val);
+        document.getElementById("gh-token-saved-badge")?.classList.remove("hidden");
+        showToast("Token GitHub enregistré dans ce navigateur.");
+      } else {
+        localStorage.removeItem(STORAGE_KEY_GH_TOKEN);
+        document.getElementById("gh-token-saved-badge")?.classList.add("hidden");
+        showToast("Token GitHub supprimé.");
+      }
+    }
+
+    async function triggerLiveScraper() {
+      const token = (document.getElementById("gh-token-input")?.value.trim()) || localStorage.getItem(STORAGE_KEY_GH_TOKEN) || "";
+      if (!token) {
+        showToast("Ajoutez d'abord votre token GitHub (ou cliquez sur Ouvrir GitHub Actions).");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_GH_TOKEN, token);
+      document.getElementById("gh-token-saved-badge")?.classList.remove("hidden");
+
+      const runDiscovery = document.getElementById("trigger-run-discovery")?.checked || false;
+      const btn = document.getElementById("trigger-now-btn");
+      const box = document.getElementById("live-scan-status-box");
+      const statusTxt = document.getElementById("live-scan-status-text");
+
+      btn.disabled = true;
+      box.classList.remove("hidden");
+      statusTxt.textContent = "Envoi du déclenchement à GitHub Actions…";
+
+      try {
+        const dispatchRes = await fetch(
+          `https://api.github.com/repos/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/dispatches`,
+          {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              ref: "main",
+              inputs: { run_discovery: runDiscovery }
+            })
+          }
+        );
+
+        if (dispatchRes.status === 204) {
+          statusTxt.textContent = "Scan lancé ! En attente du démarrage sur GitHub Actions…";
+          showToast("Scraper lancé sur GitHub Actions !");
+          startPollingWorkflowRun(token);
+        } else {
+          const errData = await dispatchRes.json().catch(() => ({}));
+          statusTxt.textContent = `Erreur GitHub (${dispatchRes.status}) : ${errData.message || "vérifiez la permission Actions: Read & Write"}`;
+          btn.disabled = false;
+        }
+      } catch (e) {
+        statusTxt.textContent = "Erreur réseau vers api.github.com.";
+        btn.disabled = false;
+      }
+    }
+
+    function startPollingWorkflowRun(token) {
+      clearInterval(_scanPollTimer);
+      let attempts = 0;
+      const statusTxt = document.getElementById("live-scan-status-text");
+      const runLink = document.getElementById("live-scan-run-link");
+      const btn = document.getElementById("trigger-now-btn");
+
+      _scanPollTimer = setInterval(async () => {
+        attempts++;
+        if (attempts > 45) {
+          clearInterval(_scanPollTimer);
+          btn.disabled = false;
+          statusTxt.textContent = "Le scan prend plus de temps que prévu — vérifiez les logs GitHub.";
+          return;
+        }
+        try {
+          const res = await fetch(
+            `https://api.github.com/repos/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/runs?per_page=1`,
+            { headers: { "Authorization": `Bearer ${token}`, "Accept": "application/vnd.github+json" } }
+          );
+          if (!res.ok) return;
+          const data = await res.json();
+          const run = data.workflow_runs?.[0];
+          if (!run) return;
+          if (runLink && run.html_url) runLink.href = run.html_url;
+
+          if (run.status === "queued") {
+            statusTxt.textContent = "En file d'attente sur GitHub Actions…";
+          } else if (run.status === "in_progress") {
+            statusTxt.textContent = "Scan des agences en cours sur GitHub Actions (~1–2 min)…";
+          } else if (run.status === "completed") {
+            clearInterval(_scanPollTimer);
+            btn.disabled = false;
+            if (run.conclusion === "success") {
+              statusTxt.textContent = "Scan terminé ! Actualisation de GitHub Pages dans 15s…";
+              setTimeout(() => {
+                fetchHourlyFeed(true);
+                statusTxt.textContent = "Terminé ! Les nouvelles annonces sont chargées.";
+              }, 15000);
+            } else {
+              statusTxt.textContent = `Scan terminé avec statut : ${run.conclusion}.`;
+            }
+          }
+        } catch (e) {}
+      }, 8000);
     }
 
     function evaluateListingRules(item) {

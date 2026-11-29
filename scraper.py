@@ -144,8 +144,8 @@ SESSION.headers.update({
     "Upgrade-Insecure-Requests": "1",
 })
 
-MAX_DETAIL_FETCHES_PER_SOURCE = 8
-MAX_TOTAL_DETAIL_FETCHES = 45
+MAX_DETAIL_FETCHES_PER_SOURCE = 12
+MAX_TOTAL_DETAIL_FETCHES = 85
 STALE_SCANS_BEFORE_PRUNE = 3
 
 GEOCODE_CACHE = {}
@@ -1044,16 +1044,29 @@ def parse_fredelion(soup: BeautifulSoup, page_url: str):
         except Exception:
             continue
         objs = data if isinstance(data, list) else [data]
+        item_lists = []
         for obj in objs:
-            if not isinstance(obj, dict) or obj.get("@type") != "ItemList":
+            if not isinstance(obj, dict):
                 continue
-            for el in obj.get("itemListElement", []):
+            if obj.get("@type") == "ItemList":
+                item_lists.append(obj)
+            elif obj.get("@type") == "CollectionPage" and isinstance(obj.get("mainEntity"), dict):
+                me = obj["mainEntity"]
+                if me.get("@type") == "ItemList":
+                    item_lists.append(me)
+
+        for il in item_lists:
+            for el in il.get("itemListElement", []):
                 item = el.get("item") if isinstance(el.get("item"), dict) else el
+                if not isinstance(item, dict):
+                    continue
                 u = item.get("url")
                 if not u or u in seen or "/appartement/" not in u:
                     continue
-                name = item.get("name", "")
-                if not is_in_paris15(name, u):
+                name = clean_text(str(item.get("name") or ""))
+                if not is_in_paris15(name, u, title=name):
+                    continue
+                if is_sold_or_non_apartment(name, u, title=name):
                     continue
                 seen.add(u)
                 overrides = {}
@@ -1070,6 +1083,37 @@ def parse_fredelion(soup: BeautifulSoup, page_url: str):
                     "overrides": overrides,
                 })
     return candidates
+
+
+def parse_paruvendu(soup: BeautifulSoup, page_url: str):
+    """Parser for ParuVendu Paris 15e apartment sales catalog."""
+    candidates = []
+    seen = set()
+    for a in soup.select("a[href*='/immobilier/vente/']"):
+        href = urljoin(page_url, a["href"])
+        if href in seen or href.rstrip("/") == page_url.rstrip("/"):
+            continue
+        # Match actual ad URLs (e.g. /immobilier/vente/appartement/1297828057A1KIVHAP000 or /paris-15/)
+        if not re.search(r"/\d{6,}[A-Z0-9]+|paris-15|75015", href, re.I):
+            continue
+        card = a.find_parent(["article", "li", "div"], class_=re.compile(r"blocAnnonce|annonce|card|item|flex", re.I)) or a.parent
+        text = clean_text(card.get_text(" ", strip=True))
+        if len(text) < 25 or ("m²" not in text.lower() and "m2" not in text.lower()):
+            continue
+        surf = extract_surface(text)
+        if surf and surf < 60:
+            continue
+        title = a.get("title") or clean_text(a.get_text(" ", strip=True)) or text[:95]
+        if is_sold_or_non_apartment(text, href, title=title):
+            continue
+        seen.add(href)
+        candidates.append({
+            "url": href,
+            "title": clean_text(title)[:110],
+            "card_text": f"{title} {text} Paris 15e 75015",
+            "overrides": {},
+        })
+    return candidates[:25]
 
 
 def parse_immobiliereparis15(soup: BeautifulSoup, page_url: str):
@@ -1296,6 +1340,8 @@ def parse_universal_jsonld_and_html(soup: BeautifulSoup, page_url: str):
         elif isinstance(node, dict):
             if "@graph" in node:
                 _walk_jsonld(node["@graph"])
+            if "mainEntity" in node and isinstance(node["mainEntity"], (dict, list)):
+                _walk_jsonld(node["mainEntity"])
             t = node.get("@type")
             types = [t] if isinstance(t, str) else (t if isinstance(t, list) else [])
 
@@ -1403,6 +1449,47 @@ def parse_universal_jsonld_and_html(soup: BeautifulSoup, page_url: str):
             "card_text": text,
             "overrides": {},
         })
+    if candidates:
+        return candidates[:25]
+
+    # 3. Link-first fallback for Tailwind / utility-class sites (Safti, IAD, Barnes, Propriétés Privées, Efficity, Vaneau)
+    page_is_p15 = bool(re.search(r"75015|paris[\-_+]15|paris-15eme", page_url, re.I))
+    for a in soup.find_all("a", href=True):
+        href = urljoin(page_url, a["href"].strip())
+        if href in seen or href.rstrip("/") == page_url.rstrip("/"):
+            continue
+        if urlparse(href).hostname != urlparse(page_url).hostname:
+            continue
+        low_href = href.lower()
+        if not any(k in low_href for k in ("/annonce", "/vente", "/achat", "/bien", "/propriete", "/appartement", "/detail")):
+            continue
+        if any(b in low_href for b in ("/location", "/louer", "/vendus", "/estimer", "/contact", "?page=", "/page/")):
+            continue
+        # Walk up 1–2 parent levels to capture the card text
+        container = a.find_parent(["article", "li"]) or a.parent
+        text = clean_text(container.get_text(" ", strip=True))
+        if len(text) < 25 or len(text) > 1200:
+            continue
+        if "m²" not in text.lower() and "m2" not in text.lower():
+            continue
+        if is_sold_or_non_apartment(text, href):
+            continue
+        if not page_is_p15 and not is_in_paris15(text, href):
+            continue
+        surf = extract_surface(text)
+        if surf and surf < 60:
+            continue
+        h = container.find(["h2", "h3", "h4"])
+        title = clean_text(h.get_text(" ", strip=True)) if h else (a.get("title") or text[:90])
+        seen.add(href)
+        candidates.append({
+            "url": href,
+            "title": clean_text(title)[:110],
+            "card_text": f"{text} {'Paris 15e 75015' if page_is_p15 else ''}".strip(),
+            "overrides": {},
+        })
+        if len(candidates) >= 25:
+            break
     return candidates[:25]
 
 
@@ -1412,6 +1499,7 @@ def parse_universal_jsonld_and_html(soup: BeautifulSoup, page_url: str):
 PARSER_MAP = {
     "figaro": parse_figaro,
     "pap": parse_pap,
+    "paruvendu": parse_paruvendu,
     "laforet": parse_laforet,
     "citya": parse_citya,
     "agenceimmoparis15": parse_agenceimmoparis15,
@@ -1551,6 +1639,9 @@ def run_scan():
     total_detail_fetches = 0
 
     targets, total_registered_sources = load_targets_for_run(prev_source_stats)
+    active_source_names = {t[0] for t in targets}
+    # Keep source_stats clean (drop legacy/removed sources like duplicate PAP or deleted 404 URLs)
+    source_stats = {k: v for k, v in prev_source_stats.items() if k in active_source_names}
 
     for source_name, page_url, parser_fn, priority in targets:
         stat = {
@@ -1627,6 +1718,46 @@ def run_scan():
                                 print(f"  [PRICE DROP!] {source_name}: {item.get('title','')[:45]} {old_price}€ -> {fresh_price}€ (-{old_price - fresh_price}€)")
                             item["price"] = fresh_price
 
+                    # If this saved listing is still "needs_verification" and never had its detail page fetched yet
+                    # (e.g. Laforêt / City 15 items deferred by an earlier run's budget), enrich it now!
+                    if (
+                        item.get("status") == "needs_verification"
+                        and not item.get("detailEnriched")
+                        and c_url != page_url
+                        and source_detail_fetches < MAX_DETAIL_FETCHES_PER_SOURCE
+                        and total_detail_fetches < MAX_TOTAL_DETAIL_FETCHES
+                    ):
+                        try:
+                            detail_text, ov_enriched = enrich_from_detail_page(c_url, dict(cand_ov), referer=page_url)
+                            source_detail_fetches += 1
+                            total_detail_fetches += 1
+                            stat["detail_fetches"] += 1
+                            upgraded = evaluate_and_build_listing(
+                                source_name=source_name,
+                                url=c_url,
+                                title=cand["title"],
+                                raw_text=f"{cand['card_text']} {detail_text}",
+                                overrides=ov_enriched,
+                            )
+                            if upgraded:
+                                # Preserve price tracking history & original timestamp
+                                upgraded["initialPrice"] = item.get("initialPrice") or upgraded.get("initialPrice")
+                                upgraded["priceHistory"] = item.get("priceHistory") or upgraded.get("priceHistory")
+                                upgraded["priceDrop"] = item.get("priceDrop", 0)
+                                upgraded["priceDropPct"] = item.get("priceDropPct", 0.0)
+                                upgraded["lastPriceDropDate"] = item.get("lastPriceDropDate")
+                                upgraded["timestamp"] = item.get("timestamp") or upgraded["timestamp"]
+                                upgraded["detailEnriched"] = True
+                                existing_by_id[cid] = upgraded
+                                item = upgraded
+                            else:
+                                # Detail page revealed RDC, sans ascenseur, or outside polygon -> remove it!
+                                del existing_by_id[cid]
+                                inspected_urls[c_url] = now_ts
+                                continue
+                        except Exception as de:
+                            print(f"  [Re-enrich warn] {source_name} {c_url}: {de}")
+
                     if item.get("status") == "verified":
                         stat["verified"] += 1
                     else:
@@ -1681,6 +1812,7 @@ def run_scan():
                 )
 
                 if listing:
+                    listing["detailEnriched"] = fetched_detail
                     existing_by_id[listing["id"]] = listing
                     if listing["status"] == "verified":
                         stat["verified"] += 1
