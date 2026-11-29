@@ -1,11 +1,11 @@
 {
-  "last_discovered": "2026-11-29 20:21 UTC",
+  "last_discovered": "2026-11-29 20:33 UTC",
   "scope": "France entière (100% public, sans authentification — seul l'appartement est filtré sur Paris 15e)",
   "counts": {
-    "total": 31,
+    "total": 33,
     "core": 30,
-    "discovered": 1,
-    "new_this_run": 0
+    "discovered": 3,
+    "new_this_run": 2
   },
   "sources": [
     {
@@ -317,6 +317,28 @@
       "priority": "discovered",
       "parser": "auto",
       "note": "Agence SIRENE 68.31Z (Saint-Paul) — catalogue /vente résolu",
+      "discovered_at": "2026-11-29"
+    },
+    {
+      "id": "sirene-pulp-immobilier-fr",
+      "name": "Immobilier Arras, Liévin, Lens (62)",
+      "url": "https://www.pulp-immobilier.fr/annonces-vente/",
+      "category": "discovered_sirene",
+      "scope": "france_wide",
+      "priority": "discovered",
+      "parser": "auto",
+      "note": "Agence SIRENE 68.31Z (Saint-Nicolas) — catalogue /vente résolu",
+      "discovered_at": "2026-11-29"
+    },
+    {
+      "id": "sirene-barth-immobilier-fr",
+      "name": "Cabinet BARTH Immobilier",
+      "url": "https://www.barth-immobilier.fr/annonces/transaction/Vente.html",
+      "category": "discovered_sirene",
+      "scope": "france_wide",
+      "priority": "discovered",
+      "parser": "auto",
+      "note": "Agence SIRENE 68.31Z (Rennes) — catalogue /vente résolu",
       "discovered_at": "2026-11-29"
     }
   ]
