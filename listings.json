@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-09 11:52 UTC",
+  "last_updated": "2026-12-10 02:00 UTC",
   "scan_interval": "Every 30 minutes",
   "sources_registered": 36,
   "counts": {
@@ -9,17 +9,15 @@
     "total": 17
   },
   "etag_cache": {
-    "https://agence-immotec.com/acheter/": "\"119-1796813390;gz\"",
-    "https://breteuilhomes.com/achat/paris?surface=60&subAreas=15eme": "\"11kgoy2ns3m6m4o\"",
-    "https://century21-paris.fr/acheter/": "\"edcc1a6e82e18342b32d11c4c139aa93\"",
+    "https://agence-immotec.com/acheter/": "\"697-1796838816;gz\"",
+    "https://breteuilhomes.com/achat/paris?surface=60&subAreas=15eme": "\"15yx82flsxs6m88\"",
+    "https://century21-paris.fr/acheter/": "\"bf90f25f08502ace1b2ba1b243639996\"",
     "https://www.vaneau.fr/fr/vente-immobiliere": "W/\"1795534229\"",
-    "https://www.vaneau.fr/fr/liste-des-biens-acquereur": "W/\"1796814002\"",
-    "https://www.eraimmobilier.com/acheter": "W/\"2c680-v6KHzq9mk1noYOyuHN0zRcG5zNE\"",
-    "https://www.pulp-immobilier.fr/annonces-vente/": "\"wulqi55my058kk\""
+    "https://www.vaneau.fr/fr/liste-des-biens-acquereur": "W/\"1796861658\"",
+    "https://www.eraimmobilier.com/acheter": "W/\"2c137-BKJ2nAT7mEnQeZsD+56U48I5rII\"",
+    "https://www.pulp-immobilier.fr/annonces-vente/": "\"hlxofemxd456jn\""
   },
   "inspected_urls": {
-    "https://www.paruvendu.fr/immobilier/vente/appartement/1296219371A1KIVHAP000": 1796212520,
-    "https://www.paruvendu.fr/immobilier/vente/appartement/1297703806A1KIVHAP000": 1796212520,
     "https://www.paruvendu.fr/immobilier/vente/appartement/1298198816A1KIVHAP000": 1796306995,
     "https://www.paruvendu.fr/immobilier/vente/appartement/1298196057A1KIVHAP000": 1796306995,
     "https://www.laforet.com/agence-immobiliere/paris15felixfaure/acheter/paris-15/appartement-5-pieces-53053970": 1796306995,
@@ -158,7 +156,10 @@
     "https://www.barnes-international.com/fr/vente/france/paris-15eme/ref-APM-5506564.html": 1796816987,
     "https://www.paruvendu.fr/immobilier/vente/appartement/1298428776A1KIVHAP000": 1796816987,
     "https://www.paruvendu.fr/immobilier/vente/appartement/1298428485A1KIVHAP000": 1796816987,
-    "https://www.paruvendu.fr/immobilier/vente/appartement/1296219597A1KIVHAP000": 1796816987
+    "https://www.paruvendu.fr/immobilier/vente/appartement/1296219597A1KIVHAP000": 1796816987,
+    "https://www.immobiliereparis15.fr/vente/1-paris/15-paris-15eme-arrondissement/appartement/t2/2260-convention-grand-2-pieces-avec-terrasse-plein-ciel/": 1796867855,
+    "https://www.paruvendu.fr/immobilier/vente/appartement/1297946496A1KIVHAP000": 1796867855,
+    "https://levine-immobilier.fr/propriete/appartement-4-pieces-75-m%c2%b2/": 1796867855
   },
   "source_stats": {
     "Fredélion Paris 15 Convention": {
@@ -169,8 +170,8 @@
       "verified": 5,
       "needs_verification": 4,
       "detail_fetches": 2,
-      "checked_at": "11:51 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:58 UTC",
+      "checked_ts": 1796867855
     },
     "Agence Blomet": {
       "url": "https://www.agenceblomet.fr/annonces/transaction/Vente.html",
@@ -180,8 +181,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:50 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:58 UTC",
+      "checked_ts": 1796867855
     },
     "S. Mayorkas Immobilier": {
       "url": "https://www.s-mayorkas.com/a-vendre/1",
@@ -191,8 +192,8 @@
       "verified": 0,
       "needs_verification": 1,
       "detail_fetches": 0,
-      "checked_at": "11:50 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:58 UTC",
+      "checked_ts": 1796867855
     },
     "Agence Immotec": {
       "url": "https://agence-immotec.com/acheter/",
@@ -202,19 +203,19 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:49 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:59 UTC",
+      "checked_ts": 1796867855
     },
     "Lévine Immobilier": {
       "url": "https://levine-immobilier.fr/acheter/",
       "priority": "core",
       "http": 200,
-      "candidates": 0,
+      "candidates": 1,
       "verified": 0,
       "needs_verification": 0,
-      "detail_fetches": 0,
-      "checked_at": "11:50 UTC",
-      "checked_ts": 1796816987
+      "detail_fetches": 1,
+      "checked_at": "01:59 UTC",
+      "checked_ts": 1796867855
     },
     "Agence Immobilière Paris 15": {
       "url": "https://www.agenceimmobiliereparis15.fr/biens-a-vendre-paris-15.html",
@@ -224,8 +225,8 @@
       "verified": 1,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:51 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:59 UTC",
+      "checked_ts": 1796867855
     },
     "Breteuil Homes": {
       "url": "https://breteuilhomes.com/achat/paris?surface=60&subAreas=15eme",
@@ -235,8 +236,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:49 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:59 UTC",
+      "checked_ts": 1796867855
     },
     "Groupe Marnie Immobilier": {
       "url": "https://www.marnieimmobilier.com/annonces/transaction/Vente.html",
@@ -246,8 +247,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:51 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:58 UTC",
+      "checked_ts": 1796867855
     },
     "Conseil Richou Immobilier": {
       "url": "https://www.conseil-richou-immobilier.fr/annonces/transaction/Vente.html",
@@ -257,30 +258,30 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:52 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:59 UTC",
+      "checked_ts": 1796867855
     },
     "City 15 Immobilier": {
       "url": "https://www.city-15-immobilier.fr/vente/paris-75015/appartement/0/0",
       "priority": "core",
-      "http": 200,
-      "candidates": 13,
+      "http": "ERR: ConnectTimeout",
+      "candidates": 0,
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:50 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:57 UTC",
+      "checked_ts": 1796867855
     },
     "Immobilière Paris 15": {
       "url": "https://www.immobiliereparis15.fr/vente/1",
       "priority": "core",
       "http": 200,
-      "candidates": 11,
+      "candidates": 12,
       "verified": 0,
       "needs_verification": 0,
-      "detail_fetches": 0,
-      "checked_at": "11:50 UTC",
-      "checked_ts": 1796816987
+      "detail_fetches": 1,
+      "checked_at": "01:57 UTC",
+      "checked_ts": 1796867855
     },
     "Orpi Paris 15e": {
       "url": "https://www.orpi.com/recherche/buy?realEstateTypes[]=appartement&locations[0][value]=paris-15&surface[min]=60",
@@ -290,8 +291,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:50 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:58 UTC",
+      "checked_ts": 1796867855
     },
     "Century 21 Paris 15e": {
       "url": "https://century21-paris.fr/acheter/",
@@ -301,8 +302,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:50 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:59 UTC",
+      "checked_ts": 1796867855
     },
     "Fredélion Paris": {
       "url": "https://www.fredelion.com/fr/immobilier/vente",
@@ -312,8 +313,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:51 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:58 UTC",
+      "checked_ts": 1796867855
     },
     "Citya Immobilier": {
       "url": "https://www.citya.com/annonces/vente/appartement/paris-15e-arrondissement-75015",
@@ -323,8 +324,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:50 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:59 UTC",
+      "checked_ts": 1796867855
     },
     "Laforêt Paris 15e": {
       "url": "https://www.laforet.com/acheter/rechercher?filter[types][]=apartment&filter[cities][]=75115&filter[surface_min]=60",
@@ -334,8 +335,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:50 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:58 UTC",
+      "checked_ts": 1796867855
     },
     "Cabinet Bonvallet": {
       "url": "https://cabinet-bonvallet.com/fr/ventes",
@@ -345,8 +346,8 @@
       "verified": 2,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:51 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:58 UTC",
+      "checked_ts": 1796867855
     },
     "Espaces Atypiques": {
       "url": "https://www.espaces-atypiques.com/ventes/",
@@ -356,8 +357,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:50 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "02:00 UTC",
+      "checked_ts": 1796867855
     },
     "Junot Immobilier": {
       "url": "https://www.junot.fr/fr/",
@@ -367,8 +368,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:49 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:57 UTC",
+      "checked_ts": 1796867855
     },
     "ERA Immobilier": {
       "url": "https://www.eraimmobilier.com/acheter",
@@ -378,8 +379,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:51 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:58 UTC",
+      "checked_ts": 1796867855
     },
     "BSK Immobilier": {
       "url": "https://bskimmobilier.com/acheter",
@@ -389,8 +390,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:51 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:59 UTC",
+      "checked_ts": 1796867855
     },
     "Arthurimmo.com": {
       "url": "https://www.arthurimmo.com/recherche,basic.htm?idtt=2&idtypebien=1&ci=750115&surfacemin=60",
@@ -400,8 +401,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:52 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:58 UTC",
+      "checked_ts": 1796867855
     },
     "IAD France Paris": {
       "url": "https://www.iadfrance.fr/annonces/paris-75/vente/appartement",
@@ -411,8 +412,8 @@
       "verified": 0,
       "needs_verification": 1,
       "detail_fetches": 0,
-      "checked_at": "11:50 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:59 UTC",
+      "checked_ts": 1796867855
     },
     "Barnes Paris 15e": {
       "url": "https://www.barnes-international.com/fr/vente/france/paris-15eme.html",
@@ -421,9 +422,9 @@
       "candidates": 23,
       "verified": 3,
       "needs_verification": 1,
-      "detail_fetches": 1,
-      "checked_at": "11:50 UTC",
-      "checked_ts": 1796816987
+      "detail_fetches": 0,
+      "checked_at": "01:59 UTC",
+      "checked_ts": 1796867855
     },
     "Vaneau Immobilier": {
       "url": "https://www.vaneau.fr/fr/liste-des-biens-acquereur",
@@ -433,8 +434,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:50 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:58 UTC",
+      "checked_ts": 1796867855
     },
     "Paris Immobilier": {
       "url": "https://www.parisimmobilier.fr/annonces/transaction/Vente.html",
@@ -444,19 +445,19 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:50 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:59 UTC",
+      "checked_ts": 1796867855
     },
     "ParuVendu Paris 15e": {
       "url": "https://www.paruvendu.fr/immobilier/vente/appartement/paris-75015/",
       "priority": "core",
       "http": 200,
-      "candidates": 10,
+      "candidates": 7,
       "verified": 0,
       "needs_verification": 0,
-      "detail_fetches": 3,
-      "checked_at": "11:51 UTC",
-      "checked_ts": 1796816987
+      "detail_fetches": 1,
+      "checked_at": "01:59 UTC",
+      "checked_ts": 1796867855
     },
     "Cabinet Isambert": {
       "url": "https://www.isambert.fr/vente",
@@ -466,19 +467,19 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:51 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:58 UTC",
+      "checked_ts": 1796867855
     },
     "Efficity Paris": {
       "url": "https://www.efficity.com/achat-immobilier/appartement_paris_75/",
       "priority": "core",
       "http": 200,
-      "candidates": 1,
+      "candidates": 0,
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:52 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:57 UTC",
+      "checked_ts": 1796867855
     },
     "Safti Paris": {
       "url": "https://www.safti.fr/annonces/achat/appartement/paris-75",
@@ -488,8 +489,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:51 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:58 UTC",
+      "checked_ts": 1796867855
     },
     "Propriétés Privées Paris": {
       "url": "https://www.proprietes-privees.com/achat/appartement/paris",
@@ -499,8 +500,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:50 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:59 UTC",
+      "checked_ts": 1796867855
     },
     "Cabinet BARTH Immobilier": {
       "url": "https://www.barth-immobilier.fr/annonces/transaction/Vente.html",
@@ -510,8 +511,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:51 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:59 UTC",
+      "checked_ts": 1796867855
     },
     "Immobilier Arras, Liévin, Lens (62)": {
       "url": "https://www.pulp-immobilier.fr/annonces-vente/",
@@ -521,8 +522,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:50 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:59 UTC",
+      "checked_ts": 1796867855
     },
     "Hosman": {
       "url": "https://www.hosman.co/annonces",
@@ -532,8 +533,8 @@
       "verified": 1,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:49 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:57 UTC",
+      "checked_ts": 1796867855
     },
     "Moriss Immobilier (Paris 15e)": {
       "url": "https://www.morissimmobilier.com/achat-appartements/?type=&city%5B%5D=75015+Paris&surface=&nb-bedrooms=&budget=",
@@ -543,8 +544,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:50 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:58 UTC",
+      "checked_ts": 1796867855
     },
     "Moriss Immobilier (Agence Commerce)": {
       "url": "https://www.morissimmobilier.com/agences/agence-immobiliere-commerce/",
@@ -554,8 +555,8 @@
       "verified": 0,
       "needs_verification": 0,
       "detail_fetches": 0,
-      "checked_at": "11:51 UTC",
-      "checked_ts": 1796816987
+      "checked_at": "01:59 UTC",
+      "checked_ts": 1796867855
     }
   },
   "criteria": {
@@ -599,7 +600,7 @@
       "lng": 2.289394,
       "addedDate": "Auto-scan 06/12 19:14 UTC",
       "timestamp": 1796584474,
-      "lastSeen": 1796816987,
+      "lastSeen": 1796867855,
       "missedScans": 0,
       "url": "https://paris-15-convention.fredelion.com/fr/immobilier/vente/appartement/paris/paris-15-vaugirard/125833",
       "notes": "Vérifié automatiquement (61 m², 5e étage, ascenseur, dans le polygone). PARIS 15 - VAUGIRARD Paris 15e 75015 Notre agence FREDÉLION Convention a le plaisir de vous proposer en exclusivité ce véritable coup de coeur ! Ce bel appartement 3 pièces de 61 m², situé au 5ème étage avec ascenseur d'",
@@ -643,7 +644,7 @@
       "lng": 2.289394,
       "addedDate": "Auto-scan 06/12 19:14 UTC",
       "timestamp": 1796584456,
-      "lastSeen": 1796816987,
+      "lastSeen": 1796867855,
       "missedScans": 0,
       "url": "https://paris-15-convention.fredelion.com/fr/immobilier/vente/appartement/paris/paris-15-pasteur/125856",
       "notes": "Vérifié automatiquement (97 m², 7e étage, ascenseur, dans le polygone). PARIS 15 - PASTEUR Paris 15e 75015 Votre agence immobilière FREDELION Convention Paris 15 vous propose en exclusivité ce bel appartement de 97m² situé au 7ème et dernier étage avec ascenseur, à proximité immédiate du bou",
@@ -687,7 +688,7 @@
       "lng": 2.29224,
       "addedDate": "Auto-scan 03/12 21:05 UTC",
       "timestamp": 1796331959,
-      "lastSeen": 1796816987,
+      "lastSeen": 1796867855,
       "missedScans": 0,
       "url": "https://cabinet-bonvallet.com/fr/propriete/vente+appartement+paris-15eme+felix-faure-appartement-familial-de-89-m-+87185340",
       "notes": "Vérifié automatiquement (89 m², 3e étage, ascenseur, dans le polygone). Exclusivité Appartement, Paris 15ème Félix Faure – Appartement familial de 89 m² 898 000 € À proximité du métro Félix Faure, en exclusivité, au 3ème étage avec ascenseur d’un immeuble des années 1960 bien entretenu, l'ap",
@@ -731,7 +732,7 @@
       "lng": 2.289954,
       "addedDate": "Auto-scan 30/11 10:48 UTC",
       "timestamp": 1796035730,
-      "lastSeen": 1796816987,
+      "lastSeen": 1796867855,
       "missedScans": 0,
       "url": "https://hosman.co/a/vente-appartement-99m2-75015-paris-bef90b",
       "notes": "Vérifié automatiquement (99.38 m², 5e étage, ascenseur, dans le polygone). Avenue Félix Faure · Quartier Violet Commerce · 5e étage/6 · ascenseur · DPE D · Expo ['north_west'] · Charges 718 €/trim · Paris 15e 75015",
@@ -774,7 +775,7 @@
       "lng": 2.289394,
       "addedDate": "Auto-scan 29/11 19:29 UTC",
       "timestamp": 1795980596,
-      "lastSeen": 1796816987,
+      "lastSeen": 1796867855,
       "missedScans": 0,
       "url": "https://paris-15-convention.fredelion.com/fr/immobilier/vente/appartement/paris/paris-15-convention/122687",
       "notes": "Vérifié automatiquement (60 m², 3e étage, ascenseur, dans le polygone). PARIS 15 - CONVENTION Paris 15e 75015 Votre agence FREDELION Paris 15 Convention vous présente un magnifique appartement situé au 3ème étage avec ascenseur d'un immeuble ancien datant de 1930, situé rue Dombasle. Idéalem",
@@ -818,7 +819,7 @@
       "lng": 2.289394,
       "addedDate": "Auto-scan 29/11 19:29 UTC",
       "timestamp": 1795980579,
-      "lastSeen": 1796816987,
+      "lastSeen": 1796867855,
       "missedScans": 0,
       "url": "https://paris-15-convention.fredelion.com/fr/immobilier/vente/appartement/paris/paris-15-convention/121905",
       "notes": "Vérifié automatiquement (70 m², 6e étage, ascenseur, dans le polygone). PARIS 15 - CONVENTION Paris 15e 75015 Votre agence immobilière FREDELION Paris 15 Convention a le plaisir de vous proposer en exclusivité ce charmant appartement 3 pièces, situé au 6ème étage sur 7 avec ascenseur d'un be",
@@ -891,7 +892,7 @@
       "lng": 2.295455,
       "addedDate": "Auto-scan 29/11 18:03 UTC",
       "timestamp": 1795975388,
-      "lastSeen": 1796816987,
+      "lastSeen": 1796867855,
       "missedScans": 0,
       "url": "https://www.barnes-international.com/fr/vente/france/paris-15eme/ref-APM-86460932.html",
       "notes": "Vérifié automatiquement (154 m², 3e étage, ascenseur, dans le polygone). À vendre Appartement | Paris 15ème 3 Chambres 154 m² 2 salles de bains/douche 1 990 000 € Paris 15e 75015 Au troisième étage avec ascenseur, BARNES présente un appartement familial et de réception de 153,51 m², dans le q",
@@ -935,7 +936,7 @@
       "lng": 2.295455,
       "addedDate": "Auto-scan 29/11 19:28 UTC",
       "timestamp": 1795975388,
-      "lastSeen": 1796816987,
+      "lastSeen": 1796867855,
       "missedScans": 0,
       "url": "https://www.barnes-international.com/fr/vente/france/paris-15eme/ref-APM-87292256.html",
       "notes": "Vérifié automatiquement (80 m², 8e étage, ascenseur, dans le polygone). Exclusivité À vendre Appartement | Paris 15ème 2 Chambres 80 m² 2 salles de bains/douche Surfaces extérieures 19 m² 1 490 000 € Paris 15e 75015 A quelques pas du Champ de Mars, au 8e étage d’une résidence sécurisée avec ",
@@ -979,7 +980,7 @@
       "lng": 2.303163,
       "addedDate": "Auto-scan 29/11 18:02 UTC",
       "timestamp": 1795975379,
-      "lastSeen": 1796816987,
+      "lastSeen": 1796867855,
       "missedScans": 0,
       "url": "https://www.barnes-international.com/fr/vente/france/paris-15eme/ref-APM-86748690.html",
       "notes": "Vérifié automatiquement (181 m², 9e étage, ascenseur, dans le polygone). À vendre Appartement | Paris 15ème Necker 4 Chambres 181 m² 2 salles de bains/douche Surfaces extérieures 77 m² 2 496 000 € Paris 15e 75015 Appartement familial en duplex de 7 pièces et 180 m² Carrez aux deux derniers ét",
@@ -1012,7 +1013,7 @@
       "lng": 2.29682,
       "addedDate": "Auto-scan 29/11 13:55 UTC",
       "timestamp": 1795960513,
-      "lastSeen": 1796816987,
+      "lastSeen": 1796867855,
       "missedScans": 0,
       "url": "https://www.agenceimmobiliereparis15.fr/bien-ferdinand-fabre.html",
       "notes": "Vérifié automatiquement (62.52 m², 3e étage, ascenseur, dans le polygone). Disponible Convention – Grand T2 possible T3, cave Convention · Paris 15e 62,52 m² 2 pièces 3e étage avec ascenseur 580 000 € Convention – 3e étage avec ascenseur – grand T2 possible T3 – cave. Voir le bien → Paris 15e 7",
@@ -1051,7 +1052,7 @@
       "lng": 2.29043,
       "addedDate": "Auto-scan 29/11 13:52 UTC",
       "timestamp": 1795960365,
-      "lastSeen": 1796816987,
+      "lastSeen": 1796867855,
       "missedScans": 0,
       "url": "https://cabinet-bonvallet.com/fr/propriete/vente+appartement+paris-15eme+felix-faure-bel-ancien-pierre-de-taille-3-4-pieces-avec-balcon+87215093",
       "notes": "Vérifié automatiquement (60.5 m², 2e étage, ascenseur, dans le polygone). Exclusivité Appartement, Paris 15ème Félix Faure – bel ancien pierre de taille – 3/4 pièces avec balcon 720 000 € Le Cabinet Bonvallet vous présente, en exclusivité, dans le 15e arrondissement, sur l'avenue Félix Faure, ",
@@ -1105,7 +1106,7 @@
       "lng": 2.3005,
       "addedDate": "Auto-scan 09/12 00:28 UTC",
       "timestamp": 1796776126,
-      "lastSeen": 1796816987,
+      "lastSeen": 1796867855,
       "missedScans": 0,
       "url": "https://www.iadfrance.fr/annonce/appartement-vente-3-pieces-paris-65m2/r2176148",
       "notes": "À vérifier : Rue exacte, Étage, Ascenseur. Voir l'annonce Nouveau 622 000 € Appartement à Paris (75015) 2 chambres 3 pièces 65 m² Voir plus Christine Servian Voir l'annonce Nouveau 397 000 € Appartement à Paris (75015) 3 pièces 47 m² Emmanuelle Kim",
@@ -1152,7 +1153,7 @@
       "lng": 2.289394,
       "addedDate": "Auto-scan 06/12 19:14 UTC",
       "timestamp": 1796584465,
-      "lastSeen": 1796816987,
+      "lastSeen": 1796867855,
       "missedScans": 0,
       "url": "https://paris-15-convention.fredelion.com/fr/immobilier/vente/appartement/paris/paris-15-georges-brassens/125861",
       "notes": "À vérifier : Étage, Ascenseur. PARIS 15 - GEORGES BRASSENS Paris 15e 75015 Votre agence FREDELION Convention vous présente un superbe duplex dans le style d'une maison, situé dans le quartier Georges Brassens, à proximité immédiate du parc, du tramway",
@@ -1198,7 +1199,7 @@
       "lng": 2.289394,
       "addedDate": "Auto-scan 06/12 19:14 UTC",
       "timestamp": 1796584458,
-      "lastSeen": 1796816987,
+      "lastSeen": 1796867855,
       "missedScans": 0,
       "url": "https://paris-15-convention.fredelion.com/fr/immobilier/vente/appartement/paris/paris-15-conventionvaugirard/125827",
       "notes": "À vérifier : Ascenseur. PARIS 15 - CONVENTION/VAUGIRARD Paris 15e 75015 Découvrez cet appartement spacieux de 87,70 m² situé au 2ème étage d'un immeuble de 7 étages, construit en 1913, dans un quartier agréable de Paris. Ce bien, au prix de 1 0",
@@ -1244,7 +1245,7 @@
       "lng": 2.289394,
       "addedDate": "Auto-scan 29/11 18:04 UTC",
       "timestamp": 1795975446,
-      "lastSeen": 1796816987,
+      "lastSeen": 1796867855,
       "missedScans": 0,
       "url": "https://paris-15-convention.fredelion.com/fr/immobilier/vente/appartement/paris/paris-11-charonne/117291",
       "notes": "À vérifier : Ascenseur. PARIS 11 - CHARONNE Paris 15e 75015 L'agence FREDéLION Voltaire vous présente ce charmant appartement atypique, situé au dernier étage d'un immeuble ancien du 11e arrondissement de Paris. Un bien singulier à l'esprit lof",
@@ -1290,7 +1291,7 @@
       "lng": 2.296819,
       "addedDate": "Auto-scan 29/11 19:27 UTC",
       "timestamp": 1795975388,
-      "lastSeen": 1796816987,
+      "lastSeen": 1796867855,
       "missedScans": 0,
       "url": "https://www.barnes-international.com/fr/vente/france/paris-15eme/ref-APM-86757047.html",
       "notes": "À vérifier : Étage. À vendre Appartement | Paris 15ème Saint-Lambert 3 Chambres 137 m² 2 salles de bains/douche Surfaces extérieures 30 m² 1 905 000 € Paris 15e 75015 Au sein d'un immeuble de standing rue Lecourbe, cet appartement de 4 pièc",
@@ -1336,7 +1337,7 @@
       "lng": 2.2968,
       "addedDate": "Auto-scan 29/11 18:05 UTC",
       "timestamp": 1795951981,
-      "lastSeen": 1796816987,
+      "lastSeen": 1796867855,
       "missedScans": 0,
       "url": "https://www.s-mayorkas.com/308-4-pieces-balcon.html",
       "notes": "À vérifier : Rue exacte. 4 Pièces + balcon Appartement 85 m² - 4 Pièces - Paris 890 000 € HAI* Métro Convention. 4 Pièces 85 m² + balcon situé au 6ème et avant-dernier étage avec ascenseur d'un bel immeuble parisien en pierre de taille. Appartem",
