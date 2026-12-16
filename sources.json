@@ -1,10 +1,10 @@
 {
-  "last_discovered": "2026-11-29 20:33 UTC",
+  "last_discovered": "2026-12-16 03:20 UTC",
   "scope": "France entière (100% public, sans authentification — seul l'appartement est filtré sur Paris 15e)",
   "counts": {
-    "total": 36,
+    "total": 37,
     "core": 33,
-    "discovered": 3,
+    "discovered": 4,
     "new_this_run": 1
   },
   "sources": [
@@ -370,6 +370,17 @@
       "parser": "auto",
       "note": "Agence SIRENE 68.31Z (Rennes) — catalogue /vente résolu",
       "discovered_at": "2026-11-29"
+    },
+    {
+      "id": "sirene-cleor-immobilier-fr",
+      "name": "Agence immobilière à Louhans",
+      "url": "https://www.cleor-immobilier.fr/vente",
+      "category": "discovered_sirene",
+      "scope": "france_wide",
+      "priority": "discovered",
+      "parser": "auto",
+      "note": "Agence SIRENE 68.31Z (Beaufort-Orbagna) — catalogue /vente résolu",
+      "discovered_at": "2026-12-16"
     }
   ]
 }
