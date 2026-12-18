@@ -1,11 +1,11 @@
 {
-  "last_discovered": "2026-12-16 03:20 UTC",
+  "last_discovered": "2026-12-18 03:13 UTC",
   "scope": "France entière (100% public, sans authentification — seul l'appartement est filtré sur Paris 15e)",
   "counts": {
     "total": 37,
     "core": 33,
     "discovered": 4,
-    "new_this_run": 1
+    "new_this_run": 0
   },
   "sources": [
     {
